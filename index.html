@@ -171,7 +171,7 @@ body:not(.notouch) #edCross{display:none}
 body.notouch #edStick,body.notouch #edUD{display:none}
 #edPanel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);max-height:90vh;overflow:auto;background:#0b1630f2;border:1px solid #ffffff40;border-radius:16px;padding:18px;color:#fff;text-align:center}
 #edPanel.show{display:block}#edPanel h2{font:16px "Press Start 2P",monospace;margin:0 0 10px}#edPanel .mbtn{display:block;width:100%;margin:6px 0}
-.edunl{margin-top:12px;color:#fff;text-align:left}.edunl summary{cursor:pointer;opacity:.8}.edunl .row{display:flex;gap:6px;margin-top:8px}.edunl input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ffffff44;background:#0006;color:#fff;font:600 14px monospace}
+.edunl{margin-top:14px;color:#fff;text-align:left}.edunl label{display:block;font:600 14px Rubik,sans-serif;margin-bottom:6px;opacity:.9}.edunl input{display:block;box-sizing:border-box;width:100%!important;padding:12px;border-radius:10px;border:2px solid #ffffff55;background:#0008;color:#fff;font:700 18px/1.2 monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}.edunl .mbtn{display:block;width:100%}
 #lFriends{position:relative}#lFriends .badge{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#ff3b3b;color:#fff;font:800 11px/18px Rubik,sans-serif;font-style:normal;padding:0 4px}
 #party .fr .av{position:relative}#party .dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#6b7380;border:2px solid #0b1630}#party .dot.on{background:#3ddc57}
 #party .fi{flex:1;min-width:0}#party .fi b{display:block;overflow:hidden;text-overflow:ellipsis}#party .fb{display:flex;gap:6px;align-items:center}
@@ -5318,7 +5318,7 @@ function accUI() {
       <p class="mhelp">Melde dich auf Handy, Tablet oder PC mit derselben E-Mail an. Dann hast du überall dein Gold, deine Juwelen, Level, Skins und Tasten.</p>
       <button class="mbtn" id="accSync">⟳ JETZT SPEICHERN</button><button class="mbtn" id="accOut">ABMELDEN</button>`
       + (isOwner() ? '<p class="mhelp">🛠 Der Karten-Editor ist für dein Konto freigeschaltet. Du findest ihn oben in der Lobby.</p>'
-        : `<details class="edunl"><summary>🔑 Freischalt-Code eingeben</summary><div class="row"><input id="edCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KF-XXXX-XXXX-XXXX"><button class="mbtn" id="edUnlockB">FREISCHALTEN</button></div><p class="mhelp" id="edUnlockMsg"></p></details>`);
+        : `<div class="edunl"><label for="edCode">🔑 Freischalt-Code für den Karten-Editor</label><input id="edCode" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="KF-XXXX-XXXX-XXXX" value="${esc(ACC.edCode || '')}"><button class="mbtn" id="edUnlockB">FREISCHALTEN</button><p class="mhelp" id="edUnlockMsg"></p></div>`);
   } else {
     const up = ACC.mode === 'up';
     h += `<div class="seg acctab"><button data-am="in" class="${up ? '' : 'on'}">ANMELDEN</button><button data-am="up" class="${up ? 'on' : ''}">REGISTRIEREN</button></div>
@@ -6923,7 +6923,8 @@ function loop(now) {
 const ED_HASH = '8bc21fda725b3e28a5b80f888decf8998c0a4b24ed1c4bf2a9637cda8c60ad38';
 const isOwner = () => !!(ACC.user && save.edOwner && save.edOwner === ACC.user.uid);
 async function edUnlock(code) {
-  const c = String(code || '').trim().toUpperCase(); if (!c || !ACC.user) return false;
+  const raw = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (raw.length !== 14 || !ACC.user) return false;
+  const c = raw.slice(0, 2) + '-' + raw.slice(2, 6) + '-' + raw.slice(6, 10) + '-' + raw.slice(10);
   try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('klotzfront-editor:' + c)); const hex = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
     if (hex !== ED_HASH) return false; save.edOwner = ACC.user.uid; persist(); edChip(); return true; } catch (e) { return false; }
 }
@@ -7095,8 +7096,9 @@ function edUpdate(dt) {
 }
 
 $('lEdit').onclick = () => { audio(); if (isOwner()) edStart(); };
-$('acc').addEventListener('click', async e => { if (e.target.id !== 'edUnlockB') return; const ok = await edUnlock($('edCode')?.value); if (ok) accUI(); else { const m = $('edUnlockMsg'); if (m) m.textContent = 'Der Code stimmt nicht.'; } });
-$('acc').addEventListener('keydown', e => { if (e.target.id === 'edCode') e.stopPropagation(); });
+$('acc').addEventListener('click', async e => { if (e.target.id !== 'edUnlockB') return; const ok = await edUnlock($('edCode')?.value); if (ok) { ACC.edCode = ''; accUI(); showMsg?.('KARTEN-EDITOR FREIGESCHALTET!'); } else { const m = $('edUnlockMsg'); if (m) m.textContent = 'Der Code stimmt nicht. Prüfe die Buchstaben und Zahlen (Bindestriche und Leerzeichen sind egal).'; } });
+$('acc').addEventListener('keydown', e => { if (e.target.id === 'edCode') { e.stopPropagation(); if (e.key === 'Enter') $('edUnlockB')?.click(); } });
+$('acc').addEventListener('input', e => { if (e.target.id === 'edCode') ACC.edCode = e.target.value; });
 edChip();
 layout();
 window.__kf = {scene, ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH}), wat: () => ({WL, river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
