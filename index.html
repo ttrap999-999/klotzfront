@@ -1136,6 +1136,65 @@ function setWind(level) {
   if (windSnd) windSnd.out.gain.setTargetAtTime(level * save.set.vol, AC.currentTime, .3);
 }
 function stopWind() { if (!windSnd) return; const w = windSnd; windSnd = null; w.out.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(() => { w.stop.forEach(n => { try { n.stop(); } catch (e) {} }); w.out.disconnect(); }, 1500); }
+
+/* ---------- Natur-Ambiente: leiser Wind, Blätter, Vögel (nur außerhalb von Städten) ---------- */
+let natSnd = null, natUrb = null, natBirdT = 2, natLvl = 0;
+function urbanAt(x, z) {   // 0 = freie Natur, 1 = mitten in der Stadt (Dächer, Straßen, Gehwege im Umkreis)
+  const C = 4, n = Math.ceil(N / C);
+  if (!natUrb || natUrb.n !== n || natUrb.vox !== vox) {
+    const W = {}; for (const k of ['ROOFR', 'ROOFS', 'SLATE', 'CONCRETE', 'OFFICE', 'BRICK', 'PLASTER', 'FACH', 'CHURCH', 'WHITE', 'DARK', 'SHOP', 'AWNING', 'GLASS', 'METAL', 'CONTR', 'CONTB', 'CONTY', 'CONTG', 'TILE', 'STONE']) if (B[k] != null) W[B[k]] = 1;
+    for (const k of ['SIDEWALK', 'PAVER', 'COBBLE', 'ZEBRAX', 'ZEBRAZ']) if (B[k] != null) W[B[k]] = .8;
+    for (const k of ['ASPH', 'LINEX', 'LINEZ']) if (B[k] != null) W[B[k]] = .35;
+    const raw = new Float32Array(n * n);
+    for (let Z = 0; Z < n; Z++) for (let X = 0; X < n; X++) { const i = X * C + 2, j = Z * C + 2, h = topAt(i, j); raw[Z * n + X] = h ? W[vox[vi(i, h - 1, j)]] || 0 : 0; }
+    const R = 5, sm = new Float32Array(n * n);   // Anteil "Stadt" im Umkreis von ~20 Blöcken
+    for (let Z = 0; Z < n; Z++) for (let X = 0; X < n; X++) { let a = 0, c = 0; for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dz * dz > R * R) continue; const XX = X + dx, ZZ = Z + dz; c++; if (XX >= 0 && ZZ >= 0 && XX < n && ZZ < n) a += raw[ZZ * n + XX]; } sm[Z * n + X] = a / c; }
+    natUrb = {n, vox, sm};
+  }
+  const X = clamp(x / C | 0, 0, n - 1), Z = clamp(z / C | 0, 0, n - 1);
+  return clamp((natUrb.sm[Z * n + X] - .08) / .22, 0, 1);
+}
+function startNature() {
+  if (!AC || natSnd) return;
+  const out = AC.createGain(); out.gain.value = 0; out.connect(AC.destination); const stop = [];
+  const lfo = (f, amt, target) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.value = amt; o.connect(g).connect(target); o.start(); stop.push(o); };
+  // sanfter Wind mit Böen
+  const w = loopNoise(); stop.push(w); const wl = filt('lowpass', 520, .5), wg = AC.createGain(); wg.gain.value = .55; w.connect(wl).connect(wg).connect(out); lfo(.07, .3, wg.gain); lfo(.11, 180, wl.frequency);
+  // Blätterrauschen
+  const l = loopNoise(); stop.push(l); const lb = filt('bandpass', 2600, .45), lg = AC.createGain(); lg.gain.value = .12; l.connect(filt('highpass', 1400)).connect(lb).connect(lg).connect(out); lfo(.17, .09, lg.gain);
+  const birds = AC.createGain(); birds.gain.value = 1; birds.connect(AC.destination);
+  natSnd = {out, stop, birds};
+}
+function birdCall() {   // ein zufälliger Vogelruf, irgendwo links/rechts in der Ferne
+  if (!natSnd) return; const t0 = AC.currentTime + .02, v = natLvl * save.set.vol * (.03 + Math.random() * .035);
+  const pan = AC.createStereoPanner ? AC.createStereoPanner() : null, lp = filt('lowpass', 5000 + Math.random() * 3000), bus = AC.createGain(); bus.gain.value = v;
+  if (pan) { pan.pan.value = Math.random() * 1.6 - .8; bus.connect(lp).connect(pan).connect(natSnd.birds); } else bus.connect(lp).connect(natSnd.birds);
+  const note = (t, f1, f2, d, a = 1, type = 'sine') => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + Math.min(.012, d * .3)); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(bus); o.start(t); o.stop(t + d + .02); };
+  const k = Math.random() * 4 | 0, base = 2600 + Math.random() * 1600;
+  if (k === 0) { const n = 3 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) note(t0 + i * .11, base, base * 1.35, .06); }                      // Zwitschern
+  else if (k === 1) { note(t0, base * 1.2, base * .8, .18); note(t0 + .26, base * 1.05, base * .7, .2, .8); }                                     // zweisilbiger Pfiff
+  else if (k === 2) { const n = 10 + (Math.random() * 8 | 0); for (let i = 0; i < n; i++) note(t0 + i * .045, base * (1 + .15 * Math.sin(i)), base * 1.1, .035, .7); } // Triller
+  else { note(t0, base * .55, base * .62, .32, .9, 'triangle'); note(t0 + .4, base * .5, base * .45, .38, .7, 'triangle'); }                       // weicher Ruf (Amsel-artig)
+  setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 2500);
+}
+function updNature(dt) {
+  if (!AC) return;
+  const on = state === 'play' && G && G.mode === 'br' && P.phase !== 'spec' && !(G.pre > 0 && P.phase !== 'ground');
+  let want = 0, snow = false;
+  if (on) {
+    const urb = urbanAt(P.x, P.z), air = P.phase === 'ground' ? 1 : P.phase === 'chute' ? .5 : .25;
+    snow = typeof surfAt === 'function' && P.phase === 'ground' && surfAt(P.x, P.feet, P.z) === 'snow';
+    want = (1 - urb) * air * (1 - (STORM.k || 0)) * (P.car ? .4 : 1);
+  }
+  natLvl += (want - natLvl) * Math.min(1, dt * .8);
+  if (natLvl > .01 && !natSnd) startNature();
+  if (!natSnd) return;
+  natSnd.out.gain.setTargetAtTime(natLvl * save.set.vol * (snow ? .085 : .055), AC.currentTime, .4);
+  if ((natBirdT -= dt) <= 0) { natBirdT = 1.2 + Math.random() * 4.5; if (natLvl > .2 && !snow && Math.random() < .85) birdCall(); }
+  if (natLvl < .005 && want === 0) stopNature();
+}
+function stopNature() { if (!natSnd) return; const n = natSnd; natSnd = null; n.out.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { n.stop.forEach(o => { try { o.stop(); } catch (e) {} }); n.out.disconnect(); n.birds.disconnect(); }, 2000); }
 function thunder(dist) {
   if (!AC) return; const v = save.set.vol * (1.1 - dist * .6), t = AC.currentTime + .15 + dist * 1.4, n = AC.sampleRate * 3.2 | 0, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0);
   let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * .08; const k = i / n; a[i] = lp * 3 * Math.pow(1 - k, 1.6) * (1 + Math.sin(k * 40) * .3 * (1 - k)); }
@@ -3585,7 +3644,7 @@ function setState(s) {
   $('hud').style.display = s === 'play' || s === 'ending' ? 'block' : 'none';
   if (s !== 'play' && document.pointerLockElement) document.exitPointerLock?.();
   if (s === 'lobby') startMusic(); else stopMusic();
-  if (s !== 'play') { stopHeliSound(); stopWind(); closeWheel(); }
+  if (s !== 'play') { stopHeliSound(); stopWind(); natLvl = 0; stopNature(); closeWheel(); }
   if (s === 'lobby') lEmo = null;
   if (s === 'lobby' && NET.match) { NET.match = null; clearRemote(); NET.bots = []; partyPresence({m: null, h: null, b: null, bh: null, bs: null, z: null, end: null, go: null}); }
   if (s === 'lobby') { clearWorld(); G = null; preview = {}; renderLobby(); refreshLobbyAvatar(); }
@@ -4141,7 +4200,7 @@ function update(dt) {
     G.waveDone = true; showMsg('WELLE GESCHAFFT!'); SFX.wave(); G.score += G.wave * 25; G.gold += 5 + G.wave * 2;
     setTimeout(() => { if (state === 'play' && G?.waveDone) { for (const k of [...pickups]) if (k.kind === 'coin') { G.coins += k.val; G.score += k.val; } pickups.forEach(k => scene.remove(k.m)); pickups = []; addGold(G.gold); G.gold = 0; save.prog = progSnapshot(); persist(); setState('shop'); renderShop(); } }, 2200);
   }
-  updStorm(dt); updSnow(dt, P.x, P.eyeY ?? P.feet, P.z); updMark(dt); updReload(dt);
+  updStorm(dt); updNature(dt); updSnow(dt, P.x, P.eyeY ?? P.feet, P.z); updMark(dt); updReload(dt);
   const fx = Math.round(P.x), fz = Math.round(P.z);
   sun.position.set(fx + 36, 80, fz + 24); sun.target.position.set(fx, 0, fz); sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);
@@ -6517,7 +6576,7 @@ function loop(now) {
   renderer.render(scene, camera);
 }
 layout();
-window.__kf = {snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
+window.__kf = {snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
 { const L = $('load'); L.classList.add('done'); setTimeout(() => L.classList.add('fade'), 500); setTimeout(() => L.remove(), 1000); }
 
 $('partyBtn').onclick = () => { audio(); openParty(); };
