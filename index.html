@@ -594,6 +594,9 @@ h2{font:clamp(15px,3vw,22px)/1.3 "Press Start 2P",monospace;margin:0 0 12px;colo
 #hud.editing:before{content:"";position:absolute;inset:0;background:#05081a88;pointer-events:none}
 /* Große Karte */
 #mini{pointer-events:auto;cursor:pointer}
+/* Handy: Waffenname nicht über die Minikarte, Meldungen nicht über Kompass/Material */
+.touch #ammo{right:150px!important;bottom:auto!important;top:72px!important;font-size:12px}
+body:not(.notouch) #msg{top:126px;font-size:clamp(11px,2.2vw,18px)}
 #mapBig{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;gap:18px;background:#05081acc;touch-action:none}
 #mapBig.show{display:flex}
 #mapC{border:3px solid #ffffff88;border-radius:14px;image-rendering:pixelated;box-shadow:0 10px 40px #000;cursor:crosshair;touch-action:none}
@@ -1574,12 +1577,12 @@ const SMOOTH = true;
 const NATB = new Uint8Array(256), TERMB = new Uint8Array(256);
 [B.GRASS, B.DIRT, B.GRAU, B.SAND, B.GRAVEL, B.SNOW, B.FIELD, B.QUARRY].forEach(t => NATB[t] = 1); [B.GRASS, B.FIELD, B.SNOW].forEach(t => TERMB[t] = 1);
 let GH = null, GF = null, SH = null; const TREEB = new Uint8Array(256); [B.LOG, B.LEAVES, B.SPRUCE].forEach(t => TREEB[t] = 1);   // Bodenhöhe je Säule · 0 = Bauwerk, 1 = glatter Boden, 2 = Boden mit etwas darauf
-function colCalc(i, j) { const c = j * N + i, b = c * HM; let k = 0; while (k < HM) { const t = vox[b + k]; if (!NATB[t]) break; k++; if (TERMB[t] && (k >= HM || vox[b + k] !== B.SNOW)) break; } GH[c] = k; GF[c] = k === 0 ? 0 : (k < HM && vox[b + k]) || (vox[b + k - 1] === B.GRAVEL && k > WL) ? 2 : 1; }   // Kieswege an Land bleiben eben
+function colCalc(i, j) { const c = j * N + i, b = c * HM; let k = 0; while (k < HM) { const t = vox[b + k]; if (!NATB[t]) break; k++; if (TERMB[t] && (k >= HM || vox[b + k] !== B.SNOW)) break; } GH[c] = k; GF[c] = k === 0 ? 0 : (k < HM && vox[b + k]) ? 2 : 1; }
 const SMW = []; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const d = a * a + b * b; if (d <= 10) SMW.push(a, b, Math.exp(-d / 4)); }
 function smoothCalc(i, j) {   // weich gezeichnete Höhe: Mittel der Umgebung, aber nah an der echten Bodenhöhe
   const c = j * N + i; if (GF[c] !== 1) { SH[c] = GH[c]; return; } const g = GH[c]; let s = 0, w = 0, dm = 99;
   for (let q = 0; q < SMW.length; q += 3) { const a = i + SMW[q], b = j + SMW[q + 1]; if (a < 0 || b < 0 || a >= N || b >= N) continue; const cc = b * N + a;
-    if (GF[cc] !== 1) { const d = SMW[q] * SMW[q] + SMW[q + 1] * SMW[q + 1]; if (d < dm && (GF[cc] === 0 || !TREEB[vox[cc * HM + GH[cc]]])) dm = d; } if (GF[cc] === 0) continue; const h = GH[cc]; if (Math.abs(h - g) > 6) continue; s += h * SMW[q + 2]; w += SMW[q + 2]; }
+    if (GF[cc] !== 1) { const d = SMW[q] * SMW[q] + SMW[q + 1] * SMW[q + 1], cov = vox[cc * HM + GH[cc]]; if (d < dm && (GF[cc] === 0 || (!TREEB[cov] && cov !== B.STONE && cov !== B.GRAVEL))) dm = d; } if (GF[cc] === 0) continue; const h = GH[cc]; if (Math.abs(h - g) > 6) continue; s += h * SMW[q + 2]; w += SMW[q + 2]; }
   const fr = dm >= 99 ? 1 : Math.max(0, Math.min(1, (Math.sqrt(dm) - 1) / 2.2));   // nah an Straßen/Häusern bleibt der Boden eben
   let h = Math.max(g - 1.15 * fr, Math.min(g + 1.05 * fr, s / w));
   if (WL > 0) { if (g < WL) h = Math.min(h, WL - .3); else h = Math.max(h, WL + .15); }   // Ufer: kein Land unter, kein Grund über dem Wasser
@@ -1592,6 +1595,8 @@ function visFeet(x, z, feet) {   // sichtbare Fußhöhe: auf glattem Boden der O
   if (Math.abs(feet - Math.round(feet)) > .03) return feet; const s = surfH(x, z); if (s == null) return feet; const g = GH[Math.floor(z) * N + Math.floor(x)];
   if (feet < g - .05 || feet - s > 1.6 || s - feet > 1) return feet; return s; }
 function visY(e) { const t = visFeet(e.x, e.z, e.feet) - e.feet; e._vo = (e._vo ?? t) + (t - (e._vo ?? t)) * .3; if (Math.abs(t - e._vo) > 1.5) e._vo = t; return e.feet + e._vo; }
+let SNOWL = null;
+function snowLine() { if (SNOWL && SNOWL[0] === vox) return SNOWL[1]; let pk = 0, sn = 0; for (let j = 0; j < N; j += 3) for (let i = 0; i < N; i += 3) { const t = topAt(i, j); if (t > pk) pk = t; if (t && vox[vi(i, t - 1, j)] === B.SNOW) sn++; } const v = sn > 20 && pk > WL + 10 ? WL + (pk - WL) * .52 : 0; SNOWL = [vox, v]; return v; }
 function smoothCol(i, j, O0, Gr) {   // Oberfläche + Böschungen einer glatten Säule
   let O = O0;
   const c = j * N + i, g = GH[c], tt = vox[c * HM + g - 1], tiles = BT[tt] || BT[B.DIRT], W = atlasC.width, H = atlasC.height;
@@ -1599,12 +1604,19 @@ function smoothCol(i, j, O0, Gr) {   // Oberfläche + Böschungen einer glatten 
   const h00 = cornerH(i, j, i, j), h10 = cornerH(i, j, i + 1, j), h01 = cornerH(i, j, i, j + 1), h11 = cornerH(i, j, i + 1, j + 1);
   { const V = [[i, h01, j + 1, 0, 1], [i + 1, h11, j + 1, 1, 1], [i + 1, h10, j, 1, 0], [i, h00, j, 0, 0]];
     const dx = (h10 + h11 - h00 - h01) / 2, dz = (h01 + h11 - h00 - h10) / 2, ny = 1 / Math.hypot(dx, 1, dz);
-    const steep = ny < (tt === B.SNOW ? .6 : .7) && tt !== B.SAND && tt !== B.FIELD, tile = steep ? BT[B.GRAU][0] : tiles[0];   // steile Hänge: nackter Fels
-    const photo = !steep && tt === B.GRASS; O = photo ? Gr : O0; const base = O.p.length / 3;   // Gras: Foto-Textur in Weltkoordinaten (keine Kachelkanten)
+    const nyS = (() => { let a = 0; for (const [x, , z] of V) { const nx = cornerH(i, j, x - 1, z) - cornerH(i, j, x + 1, z), nz = cornerH(i, j, x, z - 1) - cornerH(i, j, x, z + 1); a += 2 / Math.hypot(nx, 2, nz); } return a / 4; })();   // geglättete Hangneigung: keine Pixel-Flecken
+    const steep = Math.min(ny, nyS + .05) < (tt === B.SNOW ? .6 : .7) && nyS < .74 && tt !== B.SAND && tt !== B.FIELD; let tile = steep ? BT[B.GRAU][0] : tiles[0];   // steile Hänge: nackter Fels
+    const avg = (h00 + h10 + h01 + h11) / 4, sl = snowLine(), nat = tt === B.GRAU || tt === B.SNOW || tt === B.GRASS || tt === B.DIRT, nz = gunNoise(i * 3, j * 3, 77, 4, 3);
+    let snowy = sl > 0 && nat && avg > sl + (nz - .5) * 7;
+    if (!snowy && nat) { let sn = 0, tot = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= N || z >= N) continue; const g2 = GH[z * N + x]; if (!g2) continue; tot++; if (vox[(z * N + x) * HM + g2 - 1] === B.SNOW) sn++; } snowy = tot > 0 && sn / tot > .3 + nz * .3; }   // verstreuten Schnee zu Flächen zusammenfassen
+    if (snowy) tile = BT[B.SNOW][0];   // Schnee überall oben, steile Stellen werden unten grau (Fels schaut durch)
+    if (snowy && steep) tile = BT[B.SNOW][0];
+    const photo = !steep && !snowy && tt === B.GRASS; O = photo ? Gr : O0; const base = O.p.length / 3;   // Gras: Foto-Textur in Weltkoordinaten (keine Kachelkanten)
     const ch = (x, z) => cornerH(i, j, x, z);
     for (const [x, y, z, u, v] of V) { const nx = ch(x - 1, z) - ch(x + 1, z), nz = ch(x, z - 1) - ch(x, z + 1), L = Math.hypot(nx, 2, nz);
       O.p.push(x, y, z); O.n.push(nx / L, 2 / L, nz / L); if (photo) O.u.push(x * GRASS_REP, -z * GRASS_REP); else O.u.push(...uvT(tile, u, v));
-      const tn = (.9 + hash3(x, 7, z) * .1) * (steep ? .95 : 1) * Math.min(1.06, .94 + y * .0025); O.c.push(tn, tn, tn); }
+      let tn = (.9 + hash3(x, 7, z) * .1) * (steep && !snowy ? .95 : 1) * Math.min(1.06, .94 + y * .0025);
+      if (snowy) { const vy = 2 / L, k = Math.max(0, Math.min(1, (vy - .45) / .35)); tn *= .5 + .5 * k * k; O.c.push(tn * .97, tn * .99, tn); } else O.c.push(tn, tn, tn); }
     if (Math.abs(h01 - h10) <= Math.abs(h11 - h00)) O.ix.push(base, base + 1, base + 2, base, base + 2, base + 3); else O.ix.push(base + 1, base + 2, base + 3, base + 1, base + 3, base); }
   O = O0;
   for (const f of FACES) { if (f.n[1]) continue;
@@ -6143,11 +6155,11 @@ function genFrostmere() {
     mid: {c: Q(598, 392), lots: [4, 3], pitch: 24, road: 7, kind: 'old', name: 'Midvale City'},
     port: {c: Q(318, 700), lots: [4, 2], pitch: 21, road: 8, kind: 'port', name: 'Port Calder'},
     lumen: {c: Q(825, 325), lots: [3, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Lumen Heights'},
-    cross: {c: Q(745, 770), lots: [2, 2], pitch: 19, road: 7, kind: 'town', name: 'Crossrail Junction'},
-    rime: {c: Q(1020, 800), lots: [2, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Rimeford'},
+    cross: {c: Q(745, 770), lots: [3, 2], pitch: 19, road: 7, kind: 'town', name: 'Crossrail Junction'},
+    rime: {c: Q(1020, 800), lots: [3, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Rimeford'},
     shell: {c: Q(860, 965), lots: [3, 1], pitch: 21, road: 7, kind: 'resort', name: 'Shellbeach'},
-    sand: {c: Q(600, 1015), lots: [2, 1], pitch: 20, road: 7, kind: 'suburb', name: 'Sandpiper Bay'},
-    ash: {c: Q(545, 770), lots: [2, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Ashgrove'},
+    sand: {c: Q(600, 1015), lots: [3, 2], pitch: 20, road: 7, kind: 'suburb', name: 'Sandpiper Bay'},
+    ash: {c: Q(545, 770), lots: [3, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Ashgrove'},
     salt: {c: Q(250, 870), lots: [2, 1], pitch: 20, road: 7, kind: 'marsh', name: 'Saltmarsh'},
   };
   for (const t of Object.values(T)) { t.w = t.lots[0] * t.pitch + t.road; t.d = t.lots[1] * t.pitch + t.road; t.i0 = t.c[0] - (t.w >> 1); t.j0 = t.c[1] - (t.d >> 1); }
@@ -6541,7 +6553,7 @@ function genFrostmere() {
     const plazaLot = t.kind === 'city' || t.kind === 'town' || t.kind === 'old' ? center[0] : null, parkL = t.kind === 'city' ? center[Math.min(center.length - 1, 3 + rint(0, 2))] : null;
     let heli = 0;
     for (const lt of lots) {
-      if (lt.frac < .98) { if (t.kind === 'port') portLot(lt, t); continue; }
+      if (lt.frac < (t.kind === 'suburb' || t.kind === 'snow' ? .8 : .98)) { if (t.kind === 'port') portLot(lt, t); continue; }
       const {i, j} = lt, I = i + 1, J = j + 1, W = lt.w - 2, D = lt.d - 2;
       if (t.kind !== 'marsh') for (const [li, lj] of [[i, j], [i + lt.w - 1, j], [i, j + lt.d - 1], [i + lt.w - 1, j + lt.d - 1]]) lamps.push([li, lj, b]);
       if (t.kind === 'old') {   // Altstadt: dichte Fachwerk- und Putzhäuser, Kathedrale am Platz
@@ -6585,6 +6597,7 @@ function genFrostmere() {
         for (let a = 0; a < nx; a++) for (let c = 0; c < nz; c++) {
           const hw = Math.min(cw - 3, rint(7, 9)), hd = Math.min(cd - 3, rint(7, 8)); if (hw < 6 || hd < 6) continue;
           const hx = i + a * cw + rint(1, Math.max(1, cw - hw - 2)), hz = j + c * cd + rint(1, Math.max(1, cd - hd - 2));
+          { let wet = false; for (let x = hx - 1; x <= hx + hw && !wet; x++) for (let z = hz - 1; z <= hz + hd; z++) if (!land(x, z)) { wet = true; break; } if (wet) continue; }
           house(hx, hz, hw, hd, pick(sty), c === 0 && nz === 2 ? 'n' : c === 1 ? 's' : Math.random() < .5 ? 'n' : 's', {floors: Math.random() < .6 ? 2 : 1, base: b});
         }
         for (let q = 0; q < 3; q++) { const ti = i + rint(1, lt.w - 2), tj = j + rint(1, lt.d - 2); if ((get(ti, b - 1, tj) === B.GRASS || get(ti, b - 1, tj) === B.SNOW) && !get(ti, b, tj) && !get(ti + 1, b, tj) && !get(ti - 1, b, tj) && !get(ti, b, tj + 1) && !get(ti, b, tj - 1)) tree(ti, tj, snow); }
@@ -7101,7 +7114,7 @@ $('acc').addEventListener('keydown', e => { if (e.target.id === 'edCode') { e.st
 $('acc').addEventListener('input', e => { if (e.target.id === 'edCode') ACC.edCode = e.target.value; });
 edChip();
 layout();
-window.__kf = {scene, ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH}), wat: () => ({WL, river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
+window.__kf = {scene, labels: () => labels, snowLine,  ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH}), wat: () => ({WL, river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
 { const L = $('load'); L.classList.add('done'); setTimeout(() => L.classList.add('fade'), 500); setTimeout(() => L.remove(), 1000); }
 
 $('partyBtn').onclick = () => { audio(); openParty(); };
