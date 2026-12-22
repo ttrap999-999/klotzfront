@@ -5368,6 +5368,7 @@ STYLES.holz = {wall: B.PLANKS, base: B.LOG, roof: B.ROOFS};
 STYLES.chalet = {wall: B.PLANKS, base: B.STONE, roof: B.ROOFS, sh: true};
 STYLES.klinker = {wall: B.BRICK, base: B.GRAU, roof: B.ROOFR};
 STYLES.stein = {wall: B.STONE, base: B.GRAU, roof: B.ROOFS};
+STYLES.alt = {wall: B.PLASTER, base: B.STONE, roof: B.ROOFR};
 let MAP_ID = 'lindlar';
 const MAPS = {
   lindlar: {name: 'Lindlar-Tal', sub: 'Lindlar-Tal: St. Severin, Markt, Sülz, Steinbruch, Schloss Heiligenhoven und Freilichtmuseum', gen: () => genLindlar()},
@@ -5384,66 +5385,58 @@ function splinePts(pts, step = .5) {   // Catmull-Rom durch die Punkte
   out.push(pts[pts.length - 1].slice()); return out;
 }
 let FM = null;   // Daten der Karte (für Kartenbild, Schnee, Tests)
+const FROST_MASK = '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';
 function genFrostmere() {
   alloc(416, 80); WL = 7.3;
   const NN = N * N, nz = [0, 1, 2, 3, 4, 5, 6, 7].map(() => makeNoise());
   const fbm = (f, x, y, o = 4) => { let t = 0, a = 1, s = 0; for (let k = 0; k < o; k++) { t += f(x * (1 << k), y * (1 << k)) * a; s += a; a *= .5; } return t / s; };
   const U = v => Math.round(v * N), rint = (a, b) => a + (Math.random() * (b - a + 1) | 0);
   const E = new Float32Array(NN), Hf = new Float32Array(NN), SN = new Float32Array(NN), MT = new Float32Array(NN);
-  const snowB = y => .70 + Math.sin(y * 9 + 1.3) * .025 + (fbm(nz[3], y * 6, 3.3, 3) - .5) * .06;
-  const bays = [[.30, .06, .07, .5], [.065, .62, .05, .45], [.66, .97, .06, .4], [.97, .30, .05, .4]];
-  const isles = [[.08, .15, .035], [.93, .07, .025], [.92, .90, .03], [.20, .93, .02]];
+  // Form der Insel nach Vorlage: 0 Wasser, 1 Land, 2 Fels, 3 Schnee
+  const CM = new Uint8Array(NN); { const bin = atob(FROST_MASK); let p = 0; for (let q = 0; q < bin.length; q++) { const v = bin.charCodeAt(q); CM.fill(v >> 6, p, p + (v & 63)); p += v & 63; } }
+  const OC = new Uint8Array(NN); { const q = []; const add = c => { if (!CM[c] && !OC[c]) { OC[c] = 1; q.push(c); } }; for (let i = 0; i < N; i++) { add(i); add((N - 1) * N + i); add(i * N); add(i * N + N - 1); }
+    while (q.length) { const c = q.pop(), i = c % N, j = (c / N) | 0; if (i > 0) add(c - 1); if (i < N - 1) add(c + 1); if (j > 0) add(c - N); if (j < N - 1) add(c + N); } }
+  const dist = src => { const D = new Float32Array(NN), s2 = 1.414; for (let c = 0; c < NN; c++) D[c] = src(c) ? 0 : 1e9;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const c = j * N + i; let v = D[c]; if (i > 0) v = Math.min(v, D[c - 1] + 1); if (j > 0) { v = Math.min(v, D[c - N] + 1); if (i > 0) v = Math.min(v, D[c - N - 1] + s2); if (i < N - 1) v = Math.min(v, D[c - N + 1] + s2); } D[c] = v; }
+    for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { const c = j * N + i; let v = D[c]; if (i < N - 1) v = Math.min(v, D[c + 1] + 1); if (j < N - 1) { v = Math.min(v, D[c + N] + 1); if (i < N - 1) v = Math.min(v, D[c + N + 1] + s2); if (i > 0) v = Math.min(v, D[c + N - 1] + s2); } D[c] = v; }
+    return D; };
+  const blur = (A, r) => { const T1 = new Float32Array(NN), T2 = new Float32Array(NN);
+    for (let j = 0; j < N; j++) { let s = 0; for (let i = -r; i < N + r; i++) { if (i + r < N && i + r >= 0) s += A[j * N + i + r]; if (i - r - 1 >= 0 && i - r - 1 < N) s -= A[j * N + i - r - 1]; if (i >= 0 && i < N) T1[j * N + i] = s / (2 * r + 1); } }
+    for (let i = 0; i < N; i++) { let s = 0; for (let j = -r; j < N + r; j++) { if (j + r < N && j + r >= 0) s += T1[(j + r) * N + i]; if (j - r - 1 >= 0 && j - r - 1 < N) s -= T1[(j - r - 1) * N + i]; if (j >= 0 && j < N) T2[j * N + i] = s / (2 * r + 1); } }
+    return T2; };
+  const DO = dist(c => OC[c]), DIW = dist(c => !CM[c] && !OC[c]), DL = dist(c => CM[c] > 0);
+  const MTb = blur(Float32Array.from(CM, v => v >= 2 ? 1 : 0), 6), SNb = blur(Float32Array.from(CM, v => v === 3 ? 1 : 0), 3);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = i / N, y = j / N, dx = (x - .5) / .44, dy = (y - .5) / .43, th = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
-    const R = 1 + .06 * Math.sin(3 * th + .7) + .045 * Math.sin(5 * th + 2.1) + .03 * Math.sin(8 * th + .4) + .015 * Math.sin(13 * th + 1.1);
-    let e = r / R + (fbm(nz[0], i / 48, j / 48) - .5) * .22 + (fbm(nz[1], i / 12, j / 12, 2) - .5) * .05;
-    for (const [bx, by, br, bs] of bays) e += bs * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (br * br));
-    for (const [ix, iy, ir] of isles) e = Math.min(e, .8 + Math.hypot(x - ix, y - iy) / ir * .2);
-    const c = j * N + i; E[c] = e;
-    const sb = snowB(y); SN[c] = sstep(-.005, .03, x - sb);
-    const mt = sstep(-.06, .16, x - sb + .05 + (fbm(nz[2], i / 40, j / 40, 3) - .5) * .06); MT[c] = mt;
+    const x = i / N, y = j / N, c = j * N + i;
+    const e = OC[c] ? .95 : CM[c] ? .9 - .022 * Math.min(DO[c], 20) : .5; E[c] = e;
+    const mt = Math.min(1, MTb[c] * 1.25); MT[c] = mt; SN[c] = sstep(.12, .45, SNb[c]) * (CM[c] ? 1 : 0);
     const ridge = 1 - Math.abs(2 * fbm(nz[4], i / 30, j / 30, 4) - 1), ridge2 = 1 - Math.abs(2 * fbm(nz[5], i / 10, j / 10, 3) - 1);
-    let h = 10 + (fbm(nz[6], i / 60, j / 60, 4) - .5) * 7 + mt * (6 + ridge * 26 + ridge2 * 6);
-    h += 7 * Math.exp(-((x - .40) ** 2 + (y - .125) ** 2) / .0025) + 6 * Math.exp(-((x - .66) ** 2 + (y - .135) ** 2) / .002);
+    let h = 10 + (fbm(nz[6], i / 60, j / 60, 4) - .5) * 7 + mt * (6 + ridge * 24 + ridge2 * 6) + SN[c] * 6;
+    h += 7 * Math.exp(-((x - .399) ** 2 + (y - .09) ** 2) / .0025) + 6 * Math.exp(-((x - .72) ** 2 + (y - .10) ** 2) / .002);
     Hf[c] = 8 + (h - 8) * (1 - sstep(.84, .98, e));
   }
-  // --- Flüsse + See ---
-  const RD = new Float32Array(NN).fill(99);
-  const RIVERS = [
-    [[.86, .235], [.80, .30], [.72, .37], [.64, .45], [.565, .53]],
-    [[.47, .565], [.40, .535], [.31, .52], [.22, .50], [.04, .47]],
-    [[.53, .61], [.555, .70], [.53, .80], [.51, .88], [.50, 1.0]],
-  ].map(r => r.map(([x, y]) => [x * N, y * N])).map((r, q) => {   // natürlich geschwungen
-    const S = splinePts(r, 1), L = S.length, out = [], ph = q * 1.7 + 0.6;
-    for (let k = 0; k < L; k += 5) {
-      const a = S[Math.min(L - 1, k + 2)], b = S[Math.max(0, k - 2)], tl = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, nx = -(a[1] - b[1]) / tl, nz = (a[0] - b[0]) / tl;
-      const tp = sstep(0, 28, k) * sstep(0, 28, L - 1 - k), o = tp * (7.5 * Math.sin(k / 46 * 6.283 + ph) + 3 * Math.sin(k / 17 * 6.283 + ph * 2.3));
-      out.push([S[k][0] + nx * o, S[k][1] + nz * o]);
-    }
-    out.push(S[L - 1]); return out;
-  });
-  for (const rv of RIVERS) for (const [x, z] of splinePts(rv, .5)) {
-    for (let j = Math.floor(z - 14); j <= z + 14; j++) for (let i = Math.floor(x - 14); i <= x + 14; i++) { if (i < 0 || j < 0 || i >= N || j >= N) continue; const d = Math.hypot(i + .5 - x, j + .5 - z), c = j * N + i; if (d < RD[c]) RD[c] = d; }
-  }
-  const LK = {x: .52 * N, z: .565 * N, rx: .084 * N, rz: .055 * N}, lakeD = (i, j) => Math.hypot((i - LK.x) / LK.rx, (j - LK.z) / LK.rz) + (fbm(nz[7], i / 9, j / 9, 2) - .5) * .26;
+  // --- Flüsse + See (aus der Vorlage) ---
+  const RD = new Float32Array(NN), RIVERS = [];
+  for (let c = 0; c < NN; c++) RD[c] = OC[c] ? 99 : CM[c] ? 2.8 + DIW[c] : Math.max(.2, 2.75 - (DL[c] - 1) * .9);
+  const LK = {x: .5614 * N, z: .4727 * N, rx: .1 * N, rz: .07 * N}, lakeD = (i, j) => { const c = j * N + i; if (CM[c] || OC[c]) return 99; const d = DL[c]; return d >= 6 ? .5 : d >= 3.5 ? .9 : 1.05; };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const c = j * N + i; let h = Hf[c];
     h += (Math.min(h, 9) - h) * (1 - sstep(4, 14, RD[c]));
-    h += (Math.min(h, 9) - h) * (1 - sstep(1, 1.6, lakeD(i, j)));
     Hf[c] = h;
   }
   // --- Orte (Mitte, Größe) ---
   const P = (x, y) => [U(x), U(y)];
+  const Q = (ix, iy) => [U(ix / 1229), U(iy / 1280)];   // Bildkoordinaten der Vorlage
   const T = {
-    mid: {c: P(.44, .355), lots: [4, 4], pitch: 23, road: 9, kind: 'city', name: 'Midvale City'},
-    port: {c: P(.235, .635), lots: [4, 3], pitch: 23, road: 9, kind: 'port', name: 'Port Calder'},
-    lumen: {c: P(.62, .27), lots: [3, 2], pitch: 22, road: 7, kind: 'suburb', name: 'Lumen Heights'},
-    cross: {c: P(.615, .675), lots: [2, 2], pitch: 25, road: 9, kind: 'town', name: 'Crossrail Junction'},
-    rime: {c: P(.775, .715), lots: [2, 2], pitch: 22, road: 7, kind: 'snow', name: 'Rimeford'},
-    shell: {c: P(.625, .855), lots: [3, 1], pitch: 22, road: 7, kind: 'resort', name: 'Shellbeach'},
-    sand: {c: P(.425, .885), lots: [2, 1], pitch: 22, road: 7, kind: 'suburb', name: 'Sandpiper Bay'},
-    ash: {c: P(.415, .705), lots: [2, 2], pitch: 22, road: 7, kind: 'suburb', name: 'Ashgrove'},
-    salt: {c: P(.145, .785), lots: [2, 1], pitch: 22, road: 7, kind: 'marsh', name: 'Saltmarsh'},
+    mid: {c: Q(598, 392), lots: [4, 3], pitch: 24, road: 7, kind: 'old', name: 'Midvale City'},
+    port: {c: Q(318, 700), lots: [4, 2], pitch: 21, road: 8, kind: 'port', name: 'Port Calder'},
+    lumen: {c: Q(825, 325), lots: [3, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Lumen Heights'},
+    cross: {c: Q(745, 770), lots: [2, 2], pitch: 19, road: 7, kind: 'town', name: 'Crossrail Junction'},
+    rime: {c: Q(1020, 800), lots: [2, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Rimeford'},
+    shell: {c: Q(860, 965), lots: [3, 1], pitch: 21, road: 7, kind: 'resort', name: 'Shellbeach'},
+    sand: {c: Q(600, 1015), lots: [2, 1], pitch: 20, road: 7, kind: 'suburb', name: 'Sandpiper Bay'},
+    ash: {c: Q(545, 770), lots: [2, 2], pitch: 19, road: 7, kind: 'suburb', name: 'Ashgrove'},
+    salt: {c: Q(250, 870), lots: [2, 1], pitch: 20, road: 7, kind: 'marsh', name: 'Saltmarsh'},
   };
   for (const t of Object.values(T)) { t.w = t.lots[0] * t.pitch + t.road; t.d = t.lots[1] * t.pitch + t.road; t.i0 = t.c[0] - (t.w >> 1); t.j0 = t.c[1] - (t.d >> 1); }
   // Küstenorte landeinwärts schieben, bis der Block fast ganz auf Land liegt
@@ -5453,8 +5446,8 @@ function genFrostmere() {
     const dx = N / 2 - t.c[0], dz = N / 2 - t.c[1], l = Math.hypot(dx, dz) || 1; t.c = [Math.round(t.c[0] + dx / l * 2), Math.round(t.c[1] + dz / l * 2)]; t.i0 = t.c[0] - (t.w >> 1); t.j0 = t.c[1] - (t.d >> 1);
   }
   const POI = {
-    air: P(.20, .30), mill: P(.265, .45), pine: P(.295, .205), castle: P(.40, .125), quarry: P(.555, .17), radar: P(.665, .135), lodge: P(.80, .205),
-    copper: P(.735, .565), dam: null, farm: P(.33, .785), solar: P(.485, .775), gull: P(.08, .15),
+    air: Q(285, 360), mill: Q(385, 505), pine: Q(380, 272), castle: Q(490, 118), quarry: Q(722, 172), radar: Q(888, 135), lodge: Q(1005, 240),
+    copper: Q(1000, 665), dam: null, farm: Q(420, 935), solar: Q(668, 880), gull: Q(95, 85),
   };
   // Stadtflächen auf Grundhöhe bringen (vor dem Steilheits-Limit)
   const plateau = (i0, j0, w, d, b, m = 10) => {
@@ -5671,8 +5664,8 @@ function genFrostmere() {
   ];
   // ---------------- Stadtraster ----------------
   function cityGrid(t) {   // unregelmäßige Blöcke, geschwungene Straßen, natürlicher Umriss
-    const {i0, j0, w, d, road: Rd, b} = t, Rd2 = Math.max(6, Rd - 3), snow = t.kind === 'snow', urban = t.kind === 'city' || t.kind === 'port' || t.kind === 'town';
-    const mn = {city: 15, port: 14, town: 13}[t.kind] ?? 12, mx = {city: 21, port: 20, town: 17}[t.kind] ?? 16;
+    const {i0, j0, w, d, road: Rd, b} = t, Rd2 = Math.max(6, Rd - 3), snow = t.kind === 'snow', old = t.kind === 'old', urban = old || t.kind === 'city' || t.kind === 'port' || t.kind === 'town';
+    const mn = {city: 15, port: 14, town: 13, old: 18}[t.kind] ?? 12, mx = {city: 21, port: 20, town: 17, old: 23}[t.kind] ?? 16;
     const segs = len => {
       const lots = [], roads = [Rd]; let tot = Rd;
       for (let k = 0; ; k++) { const L = rint(mn, mx), wd = k % 2 ? Rd : Rd2; if (tot + L + Rd > len) { if (!lots.length) lots.push(len - 2 * Rd); break; } lots.push(L); roads.push(wd); tot += L + wd; }
@@ -5685,7 +5678,7 @@ function genFrostmere() {
     SX.forEach((s, k) => { for (let q = s.p; q < s.p + s.s && q < w; q++) ix[q] = k; });
     SZ.forEach((s, k) => { for (let q = s.p; q < s.p + s.s && q < d; q++) iz[q] = k; });
     // sanfte Verbiegung: Querstraßen schwingen mit x, Längsstraßen mit z
-    const A = t.lots[1] === 1 || t.kind === 'resort' || t.kind === 'marsh' ? 1.6 : t.kind === 'city' || t.kind === 'port' ? 4.2 : 3, ph1 = Math.random() * 6.28, ph2 = Math.random() * 6.28, lam = 92 + Math.random() * 30;
+    const A = t.lots[1] === 1 || t.kind === 'resort' || t.kind === 'marsh' ? 1.6 : old ? 2.6 : t.kind === 'city' || t.kind === 'port' ? 4 : 3, ph1 = Math.random() * 6.28, ph2 = Math.random() * 6.28, lam = 92 + Math.random() * 30;
     const fx = j => A * Math.sin((j - j0) / lam * 6.283 + ph1) + A * .2 * Math.sin((j - j0) / 37 * 6.283 + ph2);
     const fz = i => A * Math.sin((i - i0) / (lam * 1.1) * 6.283 + ph2 * 1.7) + A * .2 * Math.sin((i - i0) / 41 * 6.283 + ph1 * .6);
     const M = 8, bi0 = i0 - M, bj0 = j0 - M, bw = w + 2 * M, bd = d + 2 * M;
@@ -5705,7 +5698,7 @@ function genFrostmere() {
       const sx = SX[2 * a + 1], sz = SZ[2 * c + 1], q = cnt.get(a * 64 + c) || [1, 0];
       const cx = (sx.p + sx.s / 2) / w - .5, cz = (sz.p + sz.s / 2) / d - .5, dc = Math.hypot(cx, cz) * 2, ang = Math.atan2(cz, cx);
       const blob = dc + (Math.random() - .5) * .3 + .14 * Math.sin(ang * 3 + ph), frac = q[1] / q[0];
-      const k = (nA * nC <= 4 ? blob < 1.6 : blob < (t.kind === 'city' ? 1.2 : 1.12)) && (frac >= .6 || t.kind === 'port') || (t.kind === 'port' && a === 0);
+      const k = old ? dc < .92 : (nA * nC <= 4 ? blob < 1.6 : blob < (t.kind === 'city' ? 1.2 : 1.12)) && (frac >= .6 || t.kind === 'port') || (t.kind === 'port' && a === 0);
       keep[a].push(k); info[a].push({dc, frac, q});
     } }
     const K = (a, c) => a >= 0 && c >= 0 && a < nA && c < nC && keep[a][c];
@@ -5713,7 +5706,7 @@ function genFrostmere() {
     for (let j = bj0; j < bj0 + bd; j++) for (let i = bi0; i < bi0 + bw; i++) {
       const cc = at(i, j), u = CU[cc]; if (u < 0 || !land(i, j)) continue;
       const v = CV[cc], xi = ix[u], zi = iz[v], sx = SX[xi], sz = SZ[zi], rx = sx.road, rz = sz.road, a = (xi - 1) >> 1, c = (zi - 1) >> 1;
-      if (!rx && !rz) { if (keep[a][c]) flatTo(i, j, b, urban ? (snow ? B.SNOW : B.PAVER) : ground); continue; }
+      if (!rx && !rz) { if (keep[a][c]) flatTo(i, j, b, urban ? (snow ? B.SNOW : old ? B.COBBLE : B.PAVER) : ground); continue; }
       let on;
       if (rx && rz) on = K(xi / 2 - 1, zi / 2 - 1) || K(xi / 2, zi / 2 - 1) || K(xi / 2 - 1, zi / 2) || K(xi / 2, zi / 2);
       else if (rx) on = K(xi / 2 - 1, c) || K(xi / 2, c);
@@ -5725,6 +5718,7 @@ function genFrostmere() {
       if (rx && !rz) { top = side(li, sx.s) ? B.SIDEWALK : sx.s >= 7 && li === sx.s >> 1 && lj % 4 < 2 ? B.LINEZ : B.ASPH; if (!side(li, sx.s) && (lj === 0 || lj === sz.s - 1)) top = B.ZEBRAZ; }
       else if (rz && !rx) { top = side(lj, sz.s) ? B.SIDEWALK : sz.s >= 7 && lj === sz.s >> 1 && li % 4 < 2 ? B.LINEX : B.ASPH; if (!side(lj, sz.s) && (li === 0 || li === sx.s - 1)) top = B.ZEBRAX; }
       if (snow && top === B.SIDEWALK) top = B.SNOW;
+      if (old) top = top === B.SIDEWALK ? B.PAVER : B.COBBLE;
       put(i, b - 1, j, top); used[j * N + i] = 1; pathKind[j * N + i] = P_ROAD;
     }
     // größtes achsenparalleles Rechteck je Block (Gebäude stehen gerade, Straßen schwingen)
@@ -5779,15 +5773,71 @@ function genFrostmere() {
     if (canMid) { const fl = rint(2, town ? 3 : outer ? 3 : 6), iw = W - (Math.random() < .4 ? rint(1, 3) : 0), id = D - (Math.random() < .4 ? rint(1, 3) : 0); midrise(I, J, Math.max(10, iw), Math.max(10, id), fl, pick(walls), b, {band: Math.random() < .4 ? B.CONCRETE : null}); return; }
     midrise(I, J, W, D, 1, pick(walls), b, {band: B.CONCRETE});   // kleiner Laden
   }
+  function cathedral(cx, cz, b) {   // Kirche mit Turm und Schieferdach
+    const W = 11, D = 24, x0 = cx - 5, z0 = cz - 9;
+    for (let i = x0 - 2; i < x0 + W + 2; i++) for (let j = z0 - 7; j < z0 + D + 2; j++) flatTo(i, j, b, B.COBBLE);
+    BLD.push({t: 'house', i0: x0, j0: z0, w: W, d: D, b, floors: 3, roof: B.ROOFS});
+    for (let i = x0; i < x0 + W; i++) for (let j = z0; j < z0 + D; j++) {
+      const ed = i === x0 || i === x0 + W - 1 || j === z0 || j === z0 + D - 1;
+      put(i, b - 1, j, ed ? B.STONE : B.TILE);
+      for (let k = b; k < b + 11; k++) { if (!ed) { put(i, k, j, 0); continue; }
+        const door = j === z0 + D - 1 && Math.abs(i - cx) <= 1 && k < b + 5, win = (k >= b + 3 && k <= b + 7) && ((i === x0 || i === x0 + W - 1) ? (j - z0) % 4 === 2 : Math.abs(i - cx) <= 1 && k >= b + 6);
+        put(i, k, j, door ? 0 : win ? B.GLASS : B.STONE); }
+    }
+    for (let m = 0; m <= 5; m++) for (let j = z0 - 1; j <= z0 + D; j++) { put(x0 - 1 + m, b + 11 + m, j, B.ROOFS); put(x0 + W - m, b + 11 + m, j, B.ROOFS); if (m < 5) for (const i of [x0 - 1 + m + 1, x0 + W - m - 1]) if (j === z0 - 1 || j === z0 + D) put(i, b + 11 + m, j, B.STONE); }
+    for (let i = x0 + 1; i < x0 + W - 1; i++) for (let j = z0 + 1; j < z0 + D - 1; j++) put(i, b + 10, j, (i + j) % 7 ? 0 : B.LOG);
+    // Turm vorne
+    const tx0 = cx - 3, tz0 = z0 + D - 3, tw = 7, th = 26;
+    BLD.push({t: 'tower', i0: tx0, j0: tz0, w: tw, d: 6, b, floors: 6, roof: B.ROOFS});
+    for (let i = tx0; i < tx0 + tw; i++) for (let j = tz0; j < tz0 + 6; j++) for (let k = b; k < b + th; k++) { const ed = i === tx0 || i === tx0 + tw - 1 || j === tz0 || j === tz0 + 5; put(i, k, j, !ed ? (k === b + 12 || k === b + th - 1 ? B.PLANKS : 0) : (k > b + 4 && (k - b) % 6 < 3 && (i === cx || j === tz0 + 2 || j === tz0 + 3) ? B.GLASS : B.STONE)); }
+    for (let i = cx - 1; i <= cx + 1; i++) for (let k = b; k < b + 5; k++) put(i, k, tz0 + 5, 0);
+    for (let s = 0; s < 12; s++) put(tx0 + 1 + (s % 2 ? 1 : 0), b + s, tz0 + 1 + (s >> 2) % 2, B.PLANKS);
+    for (let m = 0; m < 5; m++) for (let i = tx0 + m; i < tx0 + tw - m; i++) for (let j = tz0 + m * .75 | 0; j < tz0 + 6 - (m * .75 | 0); j++) put(i, b + th + m * 2, j, B.ROOFS), put(i, b + th + m * 2 + 1, j, B.ROOFS);
+    put(cx, b + th + 10, tz0 + 2, B.CONTY); put(cx, b + th + 11, tz0 + 2, B.CONTY);
+    chests.push({i: cx, j: z0 + 3, k: b}, {i: x0 + 2, j: cz, k: b}, {i: cx, j: tz0 + 2, k: b + 13});
+    mark(x0 - 2, z0 - 2, x0 + W + 1, z0 + D + 2, 2);
+  }
+  function townWall(t) {   // Stadtmauer (Ellipse) mit Türmen und offenen Toren
+    const b = t.b, cx = t.i0 + t.w / 2, cz = t.j0 + t.d / 2, ax = t.w / 2 + 4, az = t.d / 2 + 4;
+    const rr = (i, j) => Math.hypot((i + .5 - cx) / ax, (j + .5 - cz) / az), gates = Object.values(t.ex);
+    const free = (i, j) => land(i, j) && !pathKind[j * N + i] && !get(i, b, j) && !get(i, b + 1, j) && gates.every(([x, z]) => Math.hypot(i - x, j - z) > 6);
+    for (let j = Math.floor(cz - az - 2); j <= cz + az + 2; j++) for (let i = Math.floor(cx - ax - 2); i <= cx + ax + 2; i++) {
+      const r = rr(i, j); if (r >= 1 || r < 1 - 2.2 / Math.min(ax, az)) continue; if (!free(i, j)) continue;
+      flatTo(i, j, b, B.COBBLE); for (let k = b; k < b + 6; k++) put(i, k, j, B.GRAU);
+      const outer = rr(i + 1, j) >= 1 || rr(i - 1, j) >= 1 || rr(i, j + 1) >= 1 || rr(i, j - 1) >= 1; if (outer && (i + j) % 2 === 0) put(i, b + 6, j, B.GRAU);
+      used[j * N + i] = 1;
+    }
+    for (let q = 0; q < 10; q++) { const a = q / 10 * 6.283 + .3, x = Math.round(cx + Math.cos(a) * (ax - 1)), z = Math.round(cz + Math.sin(a) * (az - 1));
+      if (!land(x, z) || gates.some(([gx, gz]) => Math.hypot(x - gx, z - gz) < 9)) continue; let ok = true; for (let i = x - 2; i <= x + 2; i++) for (let j = z - 2; j <= z + 2; j++) if (pathKind[j * N + i] || !land(i, j)) ok = false; if (!ok) continue;
+      for (let i = x - 2; i <= x + 2; i++) for (let j = z - 2; j <= z + 2; j++) { if (Math.hypot(i - x, j - z) > 2.6) continue; const ed = Math.hypot(i - x, j - z) > 1.5; flatTo(i, j, b, B.COBBLE); for (let k = b; k < b + 10; k++) put(i, k, j, ed ? ((k - b) % 4 === 2 && (i === x || j === z) ? B.GLASS : B.GRAU) : 0); put(i, b + 10, j, B.ROOFR); if (Math.hypot(i - x, j - z) < 1.6) put(i, b + 11, j, B.ROOFR); }
+      for (let s = 0; s < 9; s++) put(x + [-1, 0, 1, 1, 1, 0, -1, -1][s % 8], b + s, z + [-1, -1, -1, 0, 1, 1, 1, 0][s % 8], B.PLANKS);
+      chests.push({i: x, j: z, k: b}); }
+  }
   function buildCity(t) {
     const lots = cityGrid(t), b = t.b;
     const center = lots.slice().sort((x, y) => x.dc - y.dc);
-    const plazaLot = t.kind === 'city' || t.kind === 'town' ? center[0] : null, parkL = t.kind === 'city' ? center[Math.min(center.length - 1, 3 + rint(0, 2))] : null;
+    const plazaLot = t.kind === 'city' || t.kind === 'town' || t.kind === 'old' ? center[0] : null, parkL = t.kind === 'city' ? center[Math.min(center.length - 1, 3 + rint(0, 2))] : null;
     let heli = 0;
     for (const lt of lots) {
       if (lt.frac < .98) { if (t.kind === 'port') portLot(lt, t); continue; }
       const {i, j} = lt, I = i + 1, J = j + 1, W = lt.w - 2, D = lt.d - 2;
       if (t.kind !== 'marsh') for (const [li, lj] of [[i, j], [i + lt.w - 1, j], [i, j + lt.d - 1], [i + lt.w - 1, j + lt.d - 1]]) lamps.push([li, lj, b]);
+      if (t.kind === 'old') {   // Altstadt: dichte Fachwerk- und Putzhäuser, Kathedrale am Platz
+        curbLot(lt, B.PAVER);
+        if (lt === plazaLot) { for (let x = I; x < I + W; x++) for (let z = J; z < J + D; z++) flatTo(x, z, b, B.COBBLE); cathedral(I + (W >> 1), J + (D >> 1), b); continue; }
+        const sty = ['fach', 'alt', 'klinker', 'fach', 'putz'];
+        if (Math.random() < .12 && W >= 9 && D >= 9) { parkLot(I, J, W, D, b); continue; }
+        for (let x = I; x < I + W; x++) for (let z = J; z < J + D; z++) put(x, b - 1, z, B.GRASS);
+        const hs = (x, z, w2, d2, dr) => house(x, z, w2, d2, pick(sty), dr, {floors: rint(2, 3), base: b, chimney: Math.random() < .4});
+        const row = (z, dep, dr) => { let x = I; while (x + 6 <= I + W) { const hw = Math.min(rint(6, 8), I + W - x); if (hw < 6) break; hs(x, z, hw, dep, dr); x += hw + 1; } };
+        const dep = Math.min(7, D);
+        row(J, dep, 'n');
+        if (D >= 14) row(J + D - dep, dep, 's');
+        const z0 = J + dep + 1, z1 = D >= 14 ? J + D - dep - 1 : J + D;
+        if (W >= 14 && z1 - z0 >= 6) { let z = z0; while (z + 6 <= z1) { const hd = Math.min(rint(6, 8), z1 - z); if (hd < 6) break; hs(I, z, 7, hd, 'w'); hs(I + W - 7, z, 7, hd, 'e'); z += hd + 1; } }
+        if (W >= 17 && D >= 17) { const tx = I + (W >> 1), tz = J + (D >> 1); if (!get(tx, b, tz)) tree(tx, tz, false); }
+        continue;
+      }
       if (t.kind === 'city' || t.kind === 'port' || t.kind === 'town') {
         curbLot(lt);
         if (lt === plazaLot) { plaza(I, J, W, D, b); continue; }
@@ -5818,6 +5868,7 @@ function genFrostmere() {
         for (let q = 0; q < 3; q++) { const ti = i + rint(1, lt.w - 2), tj = j + rint(1, lt.d - 2); if ((get(ti, b - 1, tj) === B.GRASS || get(ti, b - 1, tj) === B.SNOW) && !get(ti, b, tj) && !get(ti + 1, b, tj) && !get(ti - 1, b, tj) && !get(ti, b, tj + 1) && !get(ti, b, tj - 1)) tree(ti, tj, snow); }
       }
     }
+    if (t.kind === 'old') townWall(t);
     labels.push([t.name, t.c[0], t.c[1]]);
   }
   function portLot(lt, t) {
@@ -5882,36 +5933,37 @@ function genFrostmere() {
     return s === 'n' ? [[x, z + 1], [x, Math.min(z - 6, j0 - 10)]] : s === 's' ? [[x, z - 1], [x, Math.max(z + 6, j0 + d + 10)]] : s === 'w' ? [[x + 1, z], [Math.min(x - 6, i0 - 10), z]] : [[x - 1, z], [Math.max(x + 6, i0 + w + 10), z]]; };
   const fromE = (t, s) => edge(t, s), toE = (t, s) => edge(t, s).slice().reverse();
   const pt = (x, y) => [x * N, y * N];
-  const ROADS = [
-    [...fromE(T.mid, 'w'), pt(.285, .37), [POI.mill[0] + 6, POI.mill[1] - 10], ...toE(T.port, 'n')],
-    [...fromE(T.mid, 's'), pt(.43, .56), pt(.41, .62), ...toE(T.ash, 'n')],
-    [...fromE(T.mid, 'e'), pt(.565, .33), ...toE(T.lumen, 'w')],
-    [...fromE(T.lumen, 'e'), pt(.72, .25), [POI.lodge[0] - 10, POI.lodge[1] + 8]],
-    [...fromE(T.lumen, 's'), pt(.64, .38), pt(.665, .43), pt(.70, .49), [POI.copper[0] - 8, POI.copper[1] + 2]],
-    [[POI.copper[0] - 8, POI.copper[1] + 2], pt(.74, .63), ...toE(T.rime, 'n')],
-    [...fromE(T.rime, 'w'), pt(.69, .70), ...toE(T.cross, 'e')],
-    [...fromE(T.cross, 's'), pt(.62, .76), ...toE(T.shell, 'n')],
-    [...fromE(T.cross, 'w'), pt(.53, .67), pt(.48, .69), ...toE(T.ash, 'e')],
-    [...fromE(T.ash, 's'), pt(.43, .80), ...toE(T.sand, 'n')],
-    [...fromE(T.port, 's'), pt(.20, .74), ...toE(T.salt, 'n')],
-    [...fromE(T.salt, 'e'), [POI.farm[0] - 14, POI.farm[1] + 2], [POI.farm[0] + 16, POI.farm[1] + 4], pt(.39, .86), ...toE(T.sand, 'w')],
-    [...fromE(T.mid, 'n'), pt(.43, .20), [POI.castle[0], POI.castle[1] + 17]],
-    [pt(.43, .20), pt(.38, .215), [POI.pine[0] + 8, POI.pine[1] + 4]],
-    [pt(.38, .215), pt(.29, .27), [POI.air[0] + 4, POI.air[1] + 12]],
-    [pt(.43, .20), pt(.50, .215), [POI.quarry[0] - 6, POI.quarry[1] + 14], pt(.62, .17), [POI.radar[0] - 6, POI.radar[1] + 6]],
-    [...fromE(T.ash, 'w'), pt(.345, .70), [POI.farm[0] + 4, POI.farm[1] - 14]],
-    [pt(.48, .69), [POI.solar[0] - 2, POI.solar[1] - 14]],
+  const ROADS = [   // Straßennetz nach Vorlage
+    [[POI.air[0] + 10, POI.air[1] - 4], Q(330, 270), Q(400, 215), Q(490, 205), Q(600, 212), Q(690, 238), Q(820, 232), Q(930, 262), [POI.lodge[0] - 6, POI.lodge[1] + 4]],
+    [[POI.pine[0] + 4, POI.pine[1] + 6], Q(470, 260), Q(490, 205)],
+    [Q(490, 205), [POI.castle[0], POI.castle[1] + 16]],
+    [Q(600, 212), Q(660, 200), [POI.quarry[0] - 4, POI.quarry[1] + 12]],
+    [Q(820, 232), Q(860, 190), [POI.radar[0] - 4, POI.radar[1] + 8]],
+    [...fromE(T.mid, 'n'), Q(560, 250), Q(600, 212)],
+    [...fromE(T.mid, 'w'), Q(380, 432), Q(305, 470), Q(288, 560), ...toE(T.port, 'n')],
+    [...fromE(T.mid, 'e'), Q(800, 420), Q(855, 462), Q(905, 478), Q(945, 530), Q(930, 600), [POI.copper[0] - 10, POI.copper[1] + 2]],
+    [...fromE(T.lumen, 'w'), Q(705, 300), Q(690, 238)],
+    [...fromE(T.lumen, 's'), Q(830, 400), Q(855, 462)],
+    [...fromE(T.mid, 's'), Q(560, 515), Q(545, 600), Q(500, 690), ...toE(T.ash, 'n')],
+    [[POI.copper[0] - 10, POI.copper[1] + 2], Q(940, 720), ...toE(T.rime, 'n')],
+    [...fromE(T.rime, 'w'), Q(930, 790), Q(850, 770), ...toE(T.cross, 'e')],
+    [...fromE(T.cross, 'w'), Q(650, 770), ...toE(T.ash, 'e')],
+    [...fromE(T.cross, 's'), Q(800, 860), Q(870, 900), ...toE(T.shell, 'n')],
+    [...fromE(T.ash, 's'), Q(520, 860), Q(590, 940), ...toE(T.sand, 'n')],
+    [...fromE(T.port, 's'), Q(290, 800), ...toE(T.salt, 'n')],
+    [...fromE(T.port, 'e'), Q(440, 745), ...toE(T.ash, 'w')],
+    [...fromE(T.salt, 'e'), [POI.farm[0] - 12, POI.farm[1] - 4], [POI.farm[0] + 14, POI.farm[1] - 2], Q(520, 880), Q(560, 900)],
+    [Q(650, 770), [POI.solar[0] - 2, POI.solar[1] - 14]],
   ];
   for (const r of ROADS) layPath(r, 2.6, P_ROAD);
   // Bahn
-  const RAIL = layPath([[T.port.i0 + T.port.w + 4, T.port.j0 + T.port.d - 6], pt(.40, .79), pt(.50, .735), pt(.57, .72), pt(.66, .72), pt(.70, .66), pt(.705, .56), pt(.69, .47), pt(.68, .40)], 1.6, P_RAIL);
+  const RAIL = layPath([Q(470, 900), Q(560, 870), Q(660, 835), Q(760, 818), Q(860, 838), Q(960, 860), Q(1060, 850), Q(1110, 800)], 1.6, P_RAIL);
   // Staudamm am Silver River
-  { const S = splinePts(RIVERS[0], .5); let best = 0, bd = 1e9; S.forEach((p, k) => { const d = Math.hypot(p[0] - .668 * N, p[1] - .415 * N); if (d < bd) { bd = d; best = k; } });
-    const [x, z] = S[best], a = S[best + 2], q = S[best - 2], tx = a[0] - q[0], tz = a[1] - q[1], tl = Math.hypot(tx, tz), nx = -tz / tl, nzz = tx / tl;
+  { const [x, z] = [304.5, 150.5], tx = 0, tz = 1, tl = 1, nx = 1, nzz = 0;
     let topB = 0; for (let l = -10; l <= 10; l++) { const i = Math.round(x + nx * l), j = Math.round(z + nzz * l); if (land(i, j)) topB = Math.max(topB, topAt(i, j)); }
     topB = Math.max(topB, 13);
     for (let l = -9; l <= 9; l += .5) for (let s = -1.5; s <= 1.5; s += .5) { const i = Math.round(x + nx * l + tx / tl * s), j = Math.round(z + nzz * l + tz / tl * s); if (i < 3 || j < 3 || i > N - 4 || j > N - 4) continue; for (let k = 2; k < topB; k++) put(i, k, j, Math.abs(l) < 2.2 && k < topB - 3 && k > 6 ? 0 : B.CONCRETE); put(i, topB, j, Math.abs(s) > 1.2 ? B.CONCRETE : 0); put(i, topB - 1, j, B.ASPH); used[j * N + i] = 1; }
-    chests.push({i: Math.round(x + nx * 5), j: Math.round(z + nzz * 5), k: topB}); labels.push(['Windmere Dam', Math.round(x + nx * 12), Math.round(z + nzz * 12)]);
+    chests.push({i: Math.round(x + nx * 5), j: Math.round(z + nzz * 5), k: topB}); labels.push(['Windmere Dam', Math.round(x - 4), Math.round(z + 8)]);
   }
   // ---------------- Orte (POI) ----------------
   // Flugplatz
@@ -6050,7 +6102,7 @@ function genFrostmere() {
     chests.push({i: lx, j: lz, k: b}, {i: lx + 1, j: lz, k: b + 16}); mark(lx - 4, lz - 4, lx + 4, lz + 4, 2); labels.push(['Gull Rock', lx, lz + 7]);
   }
   // Bahnhof Crossrail: Bahnsteig + Zug
-  { let kb = 0, bd = 1e9; RAIL.forEach((p, k) => { const d = Math.hypot(p[0] - T.cross.c[0], p[1] - (T.cross.j0 + T.cross.d + 6)); if (d < bd) { bd = d; kb = k; } });
+  { let kb = 0, bd = 1e9; const st = Q(870, 838); RAIL.forEach((p, k) => { const d = Math.hypot(p[0] - st[0], p[1] - st[1]); if (d < bd) { bd = d; kb = k; } });
     const seg = (k0, k1, fn) => { for (let k = Math.max(1, k0); k < Math.min(RAIL.length - 1, k1); k++) { const [x, z] = RAIL[k], a = RAIL[k + 1], bb = RAIL[k - 1], tl = Math.hypot(a[0] - bb[0], a[1] - bb[1]) || 1; fn(x, z, (a[0] - bb[0]) / tl, (a[1] - bb[1]) / tl, k); } };
     seg(kb - 40, kb + 40, (x, z, tx, tz) => { for (let l = 2.2; l <= 5; l += .5) { const i = Math.floor(x - tz * l), j = Math.floor(z + tx * l); if (!land(i, j) || pathKind[j * N + i]) continue; const tp = topAt(i, j); put(i, tp - 1, j, B.SIDEWALK); if (l > 2.6) put(i, tp, j, B.CONCRETE); used[j * N + i] = 1; } });
     const parts = [[kb - 34, kb - 18, B.DARK, B.CONTR, 4], [kb - 16, kb - 2, B.CONTB, B.METAL, 3], [kb, kb + 14, B.CONTB, B.METAL, 3], [kb + 16, kb + 30, B.CONTG, B.METAL, 3]];
@@ -6083,7 +6135,7 @@ function genFrostmere() {
       put(bi, b, bj + 2, 0); put(bi, b + 1, bj + 2, 0); for (let k = b + 5; k < b + 16; k++) put(bi + 2, k, bj - 2, B.DARK); put(bi + 2, b + 16, bj - 2, B.ROOFR);
       chests.push({i: bi, j: bj, k: b}, {i: bi - 1, j: bj - 1, k: b + 5}); mark(bi - 3, bj - 3, bi + 3, bj + 3, 2); labels.push(['Frost Peak', bi, bj + 6]); }
   }
-  labels.push(['Mirror Lake', Math.round(LK.x), Math.round(LK.z)], ['Silver River', Math.round(.76 * N), Math.round(.33 * N)]);
+  labels.push(['Mirror Lake', Math.round(LK.x), Math.round(LK.z)]);
   // ---------------- Schnee + Fels ----------------
   const SNOWABLE = new Set([B.GRASS, B.DIRT, B.GRAVEL, B.FIELD, B.ROOFR, B.ROOFS, B.SLATE, B.GRAU, B.SAND, B.HAY, B.CONCRETE, B.METAL]);
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
