@@ -6187,7 +6187,9 @@ function loop(now) {
   if (state === 'lobby') { renderLobbyScene(dt); return; }
   if ((state === 'play' || state === 'ending') && G) update(dt);
   updateParts(dt);
-  clouds.forEach(c => { c.position.x += dt * .6; if (c.position.x > 180) c.position.x = -50; });
+  { const pre = PRE.cells && PRE.cells.length ? PRE : null;   // keine Wolken durch die Startinsel
+    clouds.forEach(c => { c.position.x += dt * .6; if (c.position.x > 180) c.position.x = -50;
+      c.visible = !pre || Math.hypot(c.position.x - pre.cx, c.position.z - pre.cz) > pre.r + 22 || Math.abs(c.position.y - pre.k) > 16; }); }
   if (renderer.shadowMap.enabled && (shadowN++ % (save.gfx === 'hoch' ? 2 : 4)) === 0) renderer.shadowMap.needsUpdate = true;
   if (window.__camFix) { const f = window.__camFix; camera.position.set(f[0], f[1], f[2]); camera.lookAt(f[3], f[4], f[5]); }
   renderer.render(scene, camera);
