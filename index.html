@@ -37,9 +37,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--y);outline
 #feed{position:absolute;right:12px;top:150px;text-align:right;font:12px Rubik,sans-serif;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 #feed div{background:#0008;padding:3px 8px;border-radius:4px;transition:opacity .5s}
 #feed b{color:var(--y)}
-#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px #000}
-#cross:before{left:10px;top:0;width:2px;height:22px}#cross:after{top:10px;left:0;height:2px;width:22px}
+#cross:before{left:6px;top:0;width:2px;height:14px}#cross:after{top:6px;left:0;height:2px;width:14px}
 #hit{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ff3b3b;transform:rotate(45deg);opacity:0;transition:opacity .12s}
 #dmg{position:absolute;inset:0;box-shadow:inset 0 0 120px 40px #ff0000;opacity:0;transition:opacity .25s}
 #zfx{position:absolute;inset:0;background:#ff7a7a;opacity:0;transition:opacity .4s}
@@ -3400,7 +3400,7 @@ function openChest(c, byPlayer) {
   if (c.open) return; c.open = true; c.anim = 0;
   const x = c.i + .5, z = c.j + .5, y = c.k;
   burst(x, y + .5, z, 0xffd23f, 14, 3, .7);
-  if (byPlayer) { SFX.coin(); dropPickup(x, y, z, 'wpn', (Math.random() * 5 | 0) + 10 * rollRar(1)); if (G && G.mode === 'br' && !G.jet && Math.random() < .35) dropPickup(x, y, z - .4, 'jet'); dropPickup(x + .3, y, z, pick(['ammo', 'hp', 'shield', 'blk', 'sItem', 'dItem'])); if (Math.random() < .5) dropPickup(x, y, z + .3, pick(['sItem', 'dItem'])); dropPickup(x - .3, y, z, 'coin', 3); }
+  if (byPlayer) { SFX.coin(); const cw = Math.random() * 5 | 0; dropPickup(x, y, z, 'wpn', cw + 10 * rollRar(1)); dropPickup(x + .25, y, z + .35, 'wammo', cw); dropPickup(x - .3, y, z - .3, 'blk', 100 * (Math.random() * 3 | 0) + 8 + (Math.random() * 23 | 0)); if (G && G.mode === 'br' && !G.jet && Math.random() < .35) dropPickup(x, y, z - .4, 'jet'); dropPickup(x + .3, y, z, pick(['hp', 'shield', 'sItem', 'dItem'])); if (Math.random() < .5) dropPickup(x, y, z + .3, pick(['sItem', 'dItem'])); dropPickup(x - .3, y, z, 'coin', 3); }
 }
 const miniBase = document.createElement('canvas'), miniSmall = document.createElement('canvas');
 // Gezeichnete Kartenansicht für Frostmere (Vorlage des Spielers, Namen schon im Bild)
@@ -3544,7 +3544,7 @@ function drawMini(c = $('mini')) {
   if (G.mark) { const mx = G.mark.x * s, mz = G.mark.z * s, r = 9 * q; g.strokeStyle = '#ffd23f'; g.lineWidth = 2 * q; g.setLineDash([4 * q, 4 * q]); g.beginPath(); g.moveTo(P.x * s, P.z * s); g.lineTo(mx, mz); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffd23f'; g.strokeStyle = '#000'; g.beginPath(); g.arc(mx, mz - r, r, Math.PI * .8, Math.PI * 2.2); g.lineTo(mx, mz); g.closePath(); g.fill(); g.stroke(); }
   if (P.phase === 'heli') { const hx = clamp(P.x, 4, N - 4) * s, hz = clamp(P.z, 4, N - 4) * s, hd = Math.atan2(G.path.ex - G.path.sx, -(G.path.ez - G.path.sz));
     g.save(); g.translate(hx, hz); g.scale(q, q); g.rotate(hd); g.fillStyle = '#ffd23f'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#000'; g.fillRect(-1.5, -14, 3, 9); g.fillRect(-12, -1.5, 24, 3); g.fillRect(-1.5, -12, 3, 24); g.restore(); return; }
-  g.save(); g.translate(clamp(P.x, 2, N - 2) * s, clamp(P.z, 2, N - 2) * s); g.scale(q, q); g.rotate(-P.yaw); g.fillStyle = '#ffd23f'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7, 7); g.lineTo(-7, 7); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.save(); g.translate(clamp(P.x, 2, N - 2) * s, clamp(P.z, 2, N - 2) * s); g.scale(q, q); g.rotate(-P.yaw); g.fillStyle = '#ffffff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -7); g.lineTo(4.5, 4.5); g.lineTo(-4.5, 4.5); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 
 /* ================= WAVE SHOP ================= */
@@ -4353,7 +4353,7 @@ const BREAKABLE = new Set([B.CRATE, B.GLASS, B.LEAVES, B.SPRUCE, B.HAY]);
 function breakAt(i, k, j) {
   if (G && G.pre > 0) return false;
   const t = get(i, k, j); if (!BREAKABLE.has(t)) return false;
-  setV(i, k, j, 0);
+  setV(i, k, j, 0); if (typeof checkFall === 'function') checkFall(i, k, j);
   burst(i + .5, k + .5, j + .5, t === B.GLASS ? 0xcfe8ff : t === B.CRATE ? 0xa86a2f : t === B.HAY ? 0xe2c35a : 0x3c8f3a, 8, 3, .6, .9);
   if (t === B.GLASS) SFX.glass(); else tone(140, .1, 'triangle', .1, .5);
   return true;
@@ -4390,18 +4390,17 @@ function fire() {
     m.position.copy(camera.position).addScaledVector(dir, .6); m.lookAt(m.position.clone().add(dir)); scene.add(m);
     rockets.push({m, v: dir.multiplyScalar(22), life: 3, from: P}); return;
   }
-  const targets = enemies.filter(e => !e.team && e.phase !== 'heli' && Math.hypot(e.x - P.x, e.z - P.z) < 90).map(e => e.g);
-  for (const c of CARS) if (c.alive && c !== P.car && Math.hypot(c.x - P.x, c.z - P.z) < 90) targets.push(c.g);
+  const RNG = w.pellets > 1 ? 90 : 1200;
+  const targets = enemies.filter(e => !e.team && e.phase !== 'heli' && Math.hypot(e.x - P.x, e.z - P.z) < RNG).map(e => e.g);
+  for (const c of CARS) if (c.alive && c !== P.car && Math.hypot(c.x - P.x, c.z - P.z) < RNG) targets.push(c.g);
   if (G.mode === 'br') targets.push(...chestMeshes(60));
   let hitAny = false;
   const muzzle = new THREE.Vector3(.18, -.15, -.5).applyMatrix4(camera.matrixWorld);
   for (let p = 0; p < w.pellets; p++) {
     const sm = (inp.aim ? .35 : 1) * (P.crouch ? .7 : 1); v2.set(rnd(-w.spread, w.spread) * 2 * sm, rnd(-w.spread, w.spread) * 2 * sm);
     ray.setFromCamera(v2, camera);
-    const bh = rayBlock(ray.ray.origin, ray.ray.direction, 90);
-    const h = ray.intersectObjects(targets, true)[0];
-    const hitE = h && h.distance < bh.t;
-    const end = hitE ? h.point : ray.ray.at(Math.min(bh.t, 70), new THREE.Vector3());
+    const {bh, h, end} = ballistic(ray.ray.origin.clone(), ray.ray.direction.clone(), w, targets);
+    const hitE = !!h;
     tracer(muzzle, end, w.id === 'lanze' ? 0xffffff : 0xffe08a);
     if (hitE && h.object.userData.chest) chestHit(h.object.userData.chest, w.dmg * G.dmgMul * rarM(G.w), h.point);
     else if (hitE && h.object.userData.car) { carShot(h.object.userData.car, w.dmg * G.dmgMul * rarM(G.w), h.point); hitAny = true; }
@@ -4412,6 +4411,26 @@ function fire() {
     } else if (bh.v) { if (!hitStruct(bh.i, bh.k, bh.j, bh.v, w.dmg * G.dmgMul * rarM(G.w), false)) burst(end.x, end.y, end.z, 0xcccccc, 3, 1.5, .3, .6); }
   }
   if (hitAny) { SFX.hit(); $('hit').style.opacity = 1; hitT = .12; }
+}
+// Kugelflug: erst fast gerade, mit der Entfernung fällt die Kugel immer stärker (Schwerkraft), Reichweite bis über 1 km
+const BSPD = {lanze: 900, hagel: 420, splitter: 330}, BGRAV = 9.81;
+const _bp = new THREE.Vector3(), _bq = new THREE.Vector3(), _bd = new THREE.Vector3(), _tw = new THREE.Vector3();
+function ballistic(o, d, w, targets) {
+  const v = BSPD[w.id] || 380, maxR = w.pellets > 1 ? 90 : 1200, SEG = 20;
+  const at = (s, out) => out.copy(o).addScaledVector(d, s).setY(o.y + d.y * s - .5 * BGRAV * (s / v) ** 2);
+  const oldFar = ray.far;
+  try {
+    for (let s0 = 0; s0 < maxR; s0 += SEG) {
+      at(s0, _bp); at(s0 + SEG, _bq); _bd.subVectors(_bq, _bp); const L = _bd.length(); _bd.divideScalar(L);
+      if (_bp.y < -5) return {bh: {t: s0}, h: null, end: _bp.clone()};
+      const bh = rayBlock(_bp, _bd, L + .05);
+      const near = targets.filter(t => { t.getWorldPosition(_tw); return _tw.distanceToSquared(_bp) < (L + 6) ** 2; });
+      let h = null; if (near.length) { ray.ray.origin.copy(_bp); ray.ray.direction.copy(_bd); ray.far = L + .05; h = ray.intersectObjects(near, true)[0] || null; }
+      if (h && h.distance < bh.t) return {bh, h, end: h.point};
+      if (bh.v || bh.t < Infinity) return {bh, h: null, end: _bp.clone().addScaledVector(_bd, bh.t)};
+    }
+    return {bh: {t: Infinity}, h: null, end: at(maxR, new THREE.Vector3())};
+  } finally { ray.far = oldFar; }
 }
 function damage(e, d) {
   if (!e.alive || e.team) return; e.flash = .1;
@@ -4461,6 +4480,7 @@ const PICKM = {
   hp: new THREE.MeshLambertMaterial({color: 0xff3b3b, emissive: 0x440000}),
   shield: new THREE.MeshLambertMaterial({color: 0x9fd8ff, emissive: 0x224466}),
   ammo: new THREE.MeshLambertMaterial({color: 0x6b7a3a, emissive: 0x222200}),
+  wammo: new THREE.MeshLambertMaterial({color: 0xc9a227, emissive: 0x332200}),
   blk: new THREE.MeshLambertMaterial({color: 0xc98d4b}),
   sItem: new THREE.MeshLambertMaterial({color: 0x2a8cff, emissive: 0x0a3a88}),
   dItem: new THREE.MeshLambertMaterial({color: 0xffc400, emissive: 0x664400}),
@@ -4484,7 +4504,8 @@ function collect(k) {
   if (k.kind === 'med') { G.hp = Math.min(G.maxhp, G.hp + 50); SFX.heal(); showMsg('VERBANDSKASTEN · +50 LEBEN'); burst(P.x, P.feet + 1, P.z, 0x5dff8a, 12, 2, .6); }
   if (k.kind === 'sItem') { G.items.s++; SFX.shieldPick(); showMsg('SCHILD-TRANK +1'); }
   if (k.kind === 'dItem') { G.items.d++; SFX.pick(); showMsg('ENERGY-DRINK +1'); }
-  if (k.kind === 'blk') { const mm = Math.random() * 3 | 0; addMat(mm, 15); SFX.build(); showMsg('+15 ' + MATN[mm]); }
+  if (k.kind === 'blk') { const mm = k.val ? (k.val / 100 | 0) % 3 : Math.random() * 3 | 0, n = k.val ? Math.min(30, k.val % 100) : 15; addMat(mm, n); SFX.build(); showMsg('+' + n + ' ' + MATN[mm]); }
+  if (k.kind === 'wammo') { const wi = k.val | 0, w = WEAPONS[wi]; if (w && G.ammo[wi] !== Infinity) { const n = Math.ceil(w.mag * 1.5); G.ammo[wi] += n; showMsg('+' + n + ' MUNITION · ' + w.name); } SFX.pick(); }
   if (k.kind === 'jet') { G.jet = true; G.fuel = 1; G.jetEx = false; SFX.shieldPick(); showMsg('JETPACK GEFUNDEN! SPRINGEN GEDRÜCKT HALTEN'); }
   if (k.kind === 'ammo') { WEAPONS.forEach((w, i) => { if (i && G.owned[i]) G.ammo[i] += Math.ceil(w.mag / 2); }); SFX.pick(); showMsg('MUNITION'); }
   if (k.kind === 'wpn') { const wi = k.val % 10, r = (k.val / 10 | 0) % 5, w = WEAPONS[wi], fresh = !G.owned[wi], up = !fresh && r > (G.rar[wi] | 0); if (fresh || up) G.rar[wi] = r; G.owned[wi] = true; G.ammo[wi] += w.mag; if (fresh) fillClip(wi); SFX.pick();
@@ -4623,7 +4644,7 @@ function update(dt) {
   if (heli && state === 'play') { startHeliSound(); const hp = heli.position, d = Math.hypot(hp.x - camera.position.x, hp.y - camera.position.y, hp.z - camera.position.z); setHeliSound(P.phase === 'heli' ? .42 : .55 / (1 + (d / 18) ** 2) * Math.max(0, 1 - d / 160), P.phase === 'heli' ? 15.5 : 15.5 - Math.min(3, d / 40)); } else stopHeliSound();
 
   G.cd -= dt; if (inp.fire && G.cd <= 0 && !third && state === 'play' && !P.knock && !G.build && !P.car) fire();
-  G.swingT = Math.max(0, (G.swingT || 0) - dt); updBuild(dt);
+  G.swingT = Math.max(0, (G.swingT || 0) - dt); updBuild(dt); updCracks();
   if (NET.match && state === 'play') teamUpdate(dt); else if (!G.chestUI) teamUI(null);
   updChests(dt);
   updGibs(dt); carsUpdate(dt);
@@ -5275,6 +5296,7 @@ function destroyPiece(pc, send) {
   if (PKEY.get(pc.key) === pc) PKEY.delete(pc.key);
   const [i, k, j] = pc.cells[pc.cells.length >> 1]; burst(i + .5, k + .5, j + .5, MATCOL[pc.mat], 18, 4, .8, 1.2); tone(pc.mat === 2 ? 220 : 120, .22, 'sawtooth', .06, .5);
   if (send) netEdit([3, pc.key]);
+  crkDirty = true; for (const [a, b, c] of pc.cells) { crk.delete(a + ',' + b + ',' + c); } for (const [a, b, c] of pc.cells) checkFall(a, b, c);
 }
 let shpT = 0;
 function showSHP(hp, max) { const el = $('sHP'); el.innerHTML = `<i style="width:${Math.max(0, hp / max * 100)}%"></i><b>${Math.max(0, Math.ceil(hp))} / ${max}</b>`; el.style.opacity = 1; shpT = .9; }
@@ -5284,7 +5306,7 @@ function hitStruct(i, k, j, v, dmg, pick) {
   if (pc && get(i, k, j)) {
     pc.hp -= dmg; burst(i + .5, k + .5, j + .5, MATCOL[pc.mat], 4, 2, .4, .7); showSHP(pc.hp, pc.max);
     if (pick) tone(pc.mat === 0 ? 170 : pc.mat === 1 ? 120 : 260, .07, pc.mat === 2 ? 'square' : 'triangle', .08, .7);
-    if (pc.hp <= 0) destroyPiece(pc, true); return true;
+    if (pc.hp <= 0) destroyPiece(pc, true); else for (const [a, b, c] of pc.cells) setCrack(a, b, c, 1 - pc.hp / pc.max); return true;
   }
   const m = matOf(v, k);
   if (m < 0) { burst(i + .5, k + .9, j + .5, 0xbfb59a, 3, 1.5, .3, .6); if (pick) tone(90, .08, 'square', .04); return false; }
@@ -5297,11 +5319,57 @@ function hitStruct(i, k, j, v, dmg, pick) {
   const max = BLOCK_HP(v), hp = (bhp.has(ck) ? bhp.get(ck) : max) - dmg;
   if (pick) { addMat(m, GAIN[m]); tone(m === 0 ? 170 : m === 1 ? 120 : 260, .07, m === 2 ? 'square' : 'triangle', .08, .7); }
   burst(i + .5, k + .5, j + .5, MATCOL[m], 4, 2.2, .45, .7); showSHP(hp, max);
-  if (hp <= 0) { bhp.delete(ck); setV(i, k, j, 0); netEdit([0, i, k, j]); burst(i + .5, k + .5, j + .5, MATCOL[m], 10, 3, .7, 1); if (v === B.GLASS) SFX.glass(); }
-  else bhp.set(ck, hp);
+  if (hp <= 0) { bhp.delete(ck); crk.delete(ck); crkDirty = true; setV(i, k, j, 0); netEdit([0, i, k, j]); burst(i + .5, k + .5, j + .5, MATCOL[m], 10, 3, .7, 1); if (v === B.GLASS) SFX.glass(); checkFall(i, k, j); }
+  else { bhp.set(ck, hp); setCrack(i, k, j, 1 - hp / max); }
   return true;
 }
 const harvest = (i, k, j, v) => hitStruct(i, k, j, v, 50, true);
+// Einsturz: Was nach dem Abbau keine Verbindung mehr zum Boden hat, stürzt ein (gebaute Teile und Häuser)
+const NB6 = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) if (a || b || c) NB6.push([a, b, c]);   // auch Kanten/Ecken halten (Treppen berühren sich schräg)
+function checkFall(i0, k0, j0) {
+  const done = new Set();
+  for (const [a, b, c] of NB6) {
+    const i = i0 + a, k = k0 + b, j = j0 + c, v = get(i, k, j), key = i + ',' + k + ',' + j;
+    if (!v || done.has(key) || matOf(v, k) < 0) continue;
+    const seen = new Set([key]), q = [[i, k, j]]; let grounded = false;
+    for (let h = 0; h < q.length && !grounded; h++) {
+      const [x, y, z] = q[h];
+      if (y <= 1 || q.length > 8000) { grounded = true; break; }
+      for (const [dx, dy, dz] of NB6) {
+        const X = x + dx, Y = y + dy, Z2 = z + dz, w = get(X, Y, Z2); if (!w) continue;
+        if (matOf(w, Y) < 0) { grounded = true; break; }   // Gelände trägt
+        const kk = X + ',' + Y + ',' + Z2; if (!seen.has(kk)) { seen.add(kk); q.push([X, Y, Z2]); }
+      }
+    }
+    q.forEach(([x, y, z]) => done.add(x + ',' + y + ',' + z));
+    if (!grounded) collapse(q);
+  }
+}
+function collapse(cells) {
+  cells.sort((a, b) => a[1] - b[1]); const tot = cells.length;
+  for (let n = 0; n < tot; n++) {
+    const [i, k, j] = cells[n], v = get(i, k, j); if (!v) continue; const ck = i + ',' + k + ',' + j, pc = PCS.get(ck);
+    if (pc) { PCS.delete(ck); if (PKEY.get(pc.key) === pc && !pc.cells.some(([a, b, c]) => PCS.get(a + ',' + b + ',' + c) === pc)) PKEY.delete(pc.key); }
+    bhp.delete(ck); crk.delete(ck); setV(i, k, j, 0);
+    if (n % Math.max(1, tot / 30 | 0) === 0) { const m = Math.max(0, matOf(v, k)); burst(i + .5, k + .5, j + .5, MATCOL[m], 5, 2.5, .9, 1.3); burst(i + .5, k + .2, j + .5, 0x9c9186, 3, 1.5, 1.2, 1.8); }
+  }
+  crkDirty = true; tone(70, .5, 'sawtooth', .07, .4); shake = Math.max(shake, Math.min(.25, tot / 400));
+}
+// Risse: beschädigte Blöcke zeigen Risse (3 Stufen)
+const crk = new Map(); let crkDirty = false;
+const CRK_MATS = [1, 2, 3].map(st => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); let sd = st * 97;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.strokeStyle = 'rgba(20,16,12,.85)'; g.lineCap = 'round';
+  for (let n = 0; n < st * 3; n++) { let x = S / 2 + (r() - .5) * 16, y = S / 2 + (r() - .5) * 16, a = r() * 6.28; g.lineWidth = 2.2 - n * .08; g.beginPath(); g.moveTo(x, y);
+    for (let q = 0; q < 4 + st * 2; q++) { a += (r() - .5) * 1.2; x += Math.cos(a) * 5; y += Math.sin(a) * 5; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter;
+  return new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); });
+const CRK_IM = CRK_MATS.map(m => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.006, 1.006, 1.006), m, 300); im.count = 0; im.frustumCulled = false; im.renderOrder = 3; scene.add(im); return im; });
+function setCrack(i, k, j, ratio) { crk.set(i + ',' + k + ',' + j, ratio); crkDirty = true; }
+function updCracks() {
+  if (!crkDirty) return; crkDirty = false; const cnt = [0, 0, 0], m4 = new THREE.Matrix4();
+  for (const [ck, r] of crk) { const [i, k, j] = ck.split(',').map(Number); if (!get(i, k, j) || r <= .05) { crk.delete(ck); continue; } const st = r < .4 ? 0 : r < .7 ? 1 : 2; if (cnt[st] >= 300) continue; m4.makeTranslation(i + .5, k + .5, j + .5); CRK_IM[st].setMatrixAt(cnt[st]++, m4); }
+  CRK_IM.forEach((im, s) => { im.count = cnt[s]; im.instanceMatrix.needsUpdate = true; });
+}
 function swing() {
   const w = WEAPONS[HK]; G.cd = w.rate; G.swingT = .3; SFX.hacke();
   ray.setFromCamera(v2.set(0, 0), camera);
@@ -5366,7 +5434,7 @@ function nextMat() { if (!G) return; G.mat = (G.mat + 1) % 3; tone(520 + G.mat *
 function netEdit(a) { if (!NET.match) return; NET.ed.push([++NET.edN, ...a]); if (NET.ed.length > 24) NET.ed.shift(); }
 function applyEdit(e) {
   const t = e[1] | 0;
-  if (t === 0) { const [i, k, j] = [e[2] | 0, e[3] | 0, e[4] | 0], v = get(i, k, j); bhp.delete(i + ',' + k + ',' + j); if (v && matOf(v, k) >= 0) { setV(i, k, j, 0); burst(i + .5, k + .5, j + .5, MATCOL[matOf(v, k)], 6, 2.5, .5, .8); } }
+  if (t === 0) { const [i, k, j] = [e[2] | 0, e[3] | 0, e[4] | 0], v = get(i, k, j); bhp.delete(i + ',' + k + ',' + j); if (v && matOf(v, k) >= 0) { setV(i, k, j, 0); burst(i + .5, k + .5, j + .5, MATCOL[matOf(v, k)], 6, 2.5, .5, .8); checkFall(i, k, j); } }
   else if (t === 1) { const [pi, gx, gz, k0, dir, mat] = e.slice(2, 8).map(x => x | 0); if (pi >= 0 && pi < 4 && dir >= 0 && dir < 4 && mat >= 0 && mat < 3) putPiece(pieceCells(pi, gx, gz, k0, dir).filter(([i, k, j]) => !get(i, k, j)), mat, String(e[8] || '')); }
   else if (t === 3) { const pc = PKEY.get(String(e[2])); if (pc) destroyPiece(pc, false); }
   else if (t === 2) removeTree(e[2] | 0, e[3] | 0);
@@ -7318,7 +7386,7 @@ $('acc').addEventListener('keydown', e => { if (e.target.id === 'edCode') { e.st
 $('acc').addEventListener('input', e => { if (e.target.id === 'edCode') ACC.edCode = e.target.value; });
 edChip();
 layout();
-window.__kf = {scene, cam: () => camera, labels: () => labels, snowLine,  ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH, GST}), wat: () => ({WL, isW: c => waterCells.has(c), isO: c => oceanCells.has(c), river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
+window.__kf = {t2: {putPiece, pieceCells, hitStruct, openChest, ballistic, PCS, crk, updCracks, collect: k => collect(k), pickups: () => pickups, CRK_IM, W: () => WEAPONS}, scene, cam: () => camera, labels: () => labels, snowLine,  ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH, GST}), wat: () => ({WL, isW: c => waterCells.has(c), isO: c => oceanCells.has(c), river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
 { const L = $('load'); L.classList.add('done'); setTimeout(() => L.classList.add('fade'), 500); setTimeout(() => L.remove(), 1000); }
 
 $('partyBtn').onclick = () => { audio(); openParty(); };
