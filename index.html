@@ -1528,9 +1528,8 @@ const solidAt = (i, k, j) => get(i, k, j) !== 0;
 const CS = 16; const chunks = new Map(); const dirtyCh = new Set();
 function markDirty(i, j) {
   const ci = i >> 4, cj = j >> 4; dirtyCh.add(ci + ',' + cj);
-  if ((i & 15) <= 1) dirtyCh.add((ci - 1) + ',' + cj); if ((i & 15) >= 14) dirtyCh.add((ci + 1) + ',' + cj);
-  if ((j & 15) <= 1) dirtyCh.add(ci + ',' + (cj - 1)); if ((j & 15) >= 14) dirtyCh.add(ci + ',' + (cj + 1));
-  if (((i & 15) <= 1 || (i & 15) >= 14) && ((j & 15) <= 1 || (j & 15) >= 14)) dirtyCh.add((ci + ((i & 15) <= 1 ? -1 : 1)) + ',' + (cj + ((j & 15) <= 1 ? -1 : 1)));
+  const lo = x => (x & 15) <= 4, hi = x => (x & 15) >= 11;
+  for (const da of [-1, 0, 1]) for (const db of [-1, 0, 1]) { if ((da === -1 && !lo(i)) || (da === 1 && !hi(i)) || (db === -1 && !lo(j)) || (db === 1 && !hi(j)) || (!da && !db)) continue; dirtyCh.add((ci + da) + ',' + (cj + db)); }
 }
 const FACES = (() => {
   const raw = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]],
@@ -1553,9 +1552,15 @@ const glMat = new THREE.MeshLambertMaterial({map: atlas, vertexColors: true, tra
 const SMOOTH = true;
 const NATB = new Uint8Array(256), TERMB = new Uint8Array(256);
 [B.GRASS, B.DIRT, B.GRAU, B.SAND, B.GRAVEL, B.SNOW, B.FIELD, B.QUARRY].forEach(t => NATB[t] = 1); [B.GRASS, B.FIELD, B.SNOW].forEach(t => TERMB[t] = 1);
-let GH = null, GF = null;   // Bodenhöhe je Säule · 0 = Bauwerk, 1 = glatter Boden, 2 = Boden mit etwas darauf
+let GH = null, GF = null, SH = null;   // Bodenhöhe je Säule · 0 = Bauwerk, 1 = glatter Boden, 2 = Boden mit etwas darauf
 function colCalc(i, j) { const c = j * N + i, b = c * HM; let k = 0; while (k < HM) { const t = vox[b + k]; if (!NATB[t]) break; k++; if (TERMB[t] && (k >= HM || vox[b + k] !== B.SNOW)) break; } GH[c] = k; GF[c] = k === 0 ? 0 : (k < HM && vox[b + k]) ? 2 : 1; }
-function cornerH(i, j, vx, vz) { const g = GH[j * N + i]; let s = 0, n = 0; for (let b = vz - 1; b <= vz; b++) for (let a = vx - 1; a <= vx; a++) { if (a < 0 || b < 0 || a >= N || b >= N) return g; const c = b * N + a; if (GF[c] !== 1) return g; const h = GH[c]; if (Math.abs(h - g) <= 1.5) { s += h; n++; } } return s / n; }
+const SMW = []; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const d = a * a + b * b; if (d <= 10) SMW.push(a, b, Math.exp(-d / 4)); }
+function smoothCalc(i, j) {   // weich gezeichnete Höhe: Mittel der Umgebung, aber nah an der echten Bodenhöhe
+  const c = j * N + i; if (GF[c] !== 1) { SH[c] = GH[c]; return; } const g = GH[c]; let s = 0, w = 0;
+  for (let q = 0; q < SMW.length; q += 3) { const a = i + SMW[q], b = j + SMW[q + 1]; if (a < 0 || b < 0 || a >= N || b >= N) continue; const cc = b * N + a; if (GF[cc] === 0) continue; const h = GH[cc]; if (Math.abs(h - g) > 6) continue; s += h * SMW[q + 2]; w += SMW[q + 2]; }
+  SH[c] = Math.max(g - 1.15, Math.min(g + 1.05, s / w)); }
+function CV(vx, vz) { let s = 0; for (let b = vz - 1; b <= vz; b++) for (let a = vx - 1; a <= vx; a++) { if (a < 0 || b < 0 || a >= N || b >= N) return null; const c = b * N + a; if (GF[c] !== 1) return null; s += SH[c]; } return s / 4; }
+function cornerH(i, j, vx, vz) { const v = CV(vx, vz); return v == null ? GH[j * N + i] : v; }
 function surfH(x, z) { if (!SMOOTH || !GH || GH.length !== N * N) return null; const i = Math.floor(x), j = Math.floor(z); if (i < 0 || j < 0 || i >= N || j >= N || GF[j * N + i] !== 1) return null;
   const fx = x - i, fz = z - j, a = cornerH(i, j, i, j), b = cornerH(i, j, i + 1, j), c = cornerH(i, j, i, j + 1), d = cornerH(i, j, i + 1, j + 1); return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; }
 function visFeet(x, z, feet) {   // sichtbare Fußhöhe: auf glattem Boden der Oberfläche folgen
@@ -1567,8 +1572,12 @@ function smoothCol(i, j, O) {   // Oberfläche + Böschungen einer glatten Säul
   const uvT = (tile, u, v) => { const tx = tileX(tile), ty = tileY(tile); return [(tx + .02 + u * (TS - .04)) / W, 1 - (ty + .02 + (1 - v) * (TS - .04)) / H]; };
   const h00 = cornerH(i, j, i, j), h10 = cornerH(i, j, i + 1, j), h01 = cornerH(i, j, i, j + 1), h11 = cornerH(i, j, i + 1, j + 1);
   { const V = [[i, h01, j + 1, 0, 1], [i + 1, h11, j + 1, 1, 1], [i + 1, h10, j, 1, 0], [i, h00, j, 0, 0]], base = O.p.length / 3;
-    const dx = (h10 + h11 - h00 - h01) / 2, dz = (h01 + h11 - h00 - h10) / 2, L = Math.hypot(dx, 1, dz);
-    for (const [x, y, z, u, v] of V) { O.p.push(x, y, z); O.n.push(-dx / L, 1 / L, -dz / L); O.u.push(...uvT(tiles[0], u, v)); const tn = .9 + hash3(x, 7, z) * .1; O.c.push(tn, tn, tn); }
+    const dx = (h10 + h11 - h00 - h01) / 2, dz = (h01 + h11 - h00 - h10) / 2, ny = 1 / Math.hypot(dx, 1, dz);
+    const steep = ny < (tt === B.SNOW ? .6 : .7) && tt !== B.SAND && tt !== B.FIELD, tile = steep ? BT[B.GRAU][0] : tiles[0];   // steile Hänge: nackter Fels
+    const ch = (x, z) => cornerH(i, j, x, z);
+    for (const [x, y, z, u, v] of V) { const nx = ch(x - 1, z) - ch(x + 1, z), nz = ch(x, z - 1) - ch(x, z + 1), L = Math.hypot(nx, 2, nz);
+      O.p.push(x, y, z); O.n.push(nx / L, 2 / L, nz / L); O.u.push(...uvT(tile, u, v));
+      const tn = (.9 + hash3(x, 7, z) * .1) * (steep ? .95 : 1) * Math.min(1.06, .94 + y * .0025); O.c.push(tn, tn, tn); }
     if (Math.abs(h01 - h10) <= Math.abs(h11 - h00)) O.ix.push(base, base + 1, base + 2, base, base + 2, base + 3); else O.ix.push(base + 1, base + 2, base + 3, base + 1, base + 3, base); }
   for (const f of FACES) { if (f.n[1]) continue;
     const ni = i + f.n[0], nj = j + f.n[2]; if (ni < 0 || nj < 0 || ni >= N || nj >= N || GF[nj * N + ni] !== 1) continue;
@@ -1590,7 +1599,10 @@ function buildChunk(ci, cj) {
   if (ci < 0 || cj < 0 || ci * CS >= N || cj * CS >= N) return;
   const O = {p: [], n: [], u: [], c: [], ix: []}, Gl = {p: [], n: [], u: [], c: [], ix: []};
   if (SMOOTH) { if (!GH || GH.length !== N * N) { GH = new Int16Array(N * N); GF = new Uint8Array(N * N); }
-    for (let j = Math.max(0, cj * CS - 2); j < Math.min(N, cj * CS + CS + 2); j++) for (let i = Math.max(0, ci * CS - 2); i < Math.min(N, ci * CS + CS + 2); i++) colCalc(i, j); }
+    if (!SH || SH.length !== N * N) SH = new Float32Array(N * N);
+    const i0 = Math.max(0, ci * CS - 7), i1 = Math.min(N, ci * CS + CS + 7), j0 = Math.max(0, cj * CS - 7), j1 = Math.min(N, cj * CS + CS + 7);
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) colCalc(i, j);
+    for (let j = j0 ? j0 + 3 : 0; j < (j1 === N ? N : j1 - 3); j++) for (let i = Math.max(0, i0 + (i0 ? 3 : 0)); i < (i1 === N ? N : i1 - 3); i++) smoothCalc(i, j); }
   for (let j = cj * CS; j < Math.min(N, cj * CS + CS); j++) for (let i = ci * CS; i < Math.min(N, ci * CS + CS); i++) { const sc = SMOOTH && GF[j * N + i] === 1, sg = sc ? GH[j * N + i] : 0; if (sc) smoothCol(i, j, O); for (let k = 0; k < HM; k++) {
     const t = vox[vi(i, k, j)]; if (!t) continue; const run = sc && k < sg;
     const gl = t === B.GLASS, A = gl ? Gl : O, tiles = BT[t] || BT[B.DIRT], tint = .9 + hash3(i, k, j) * .1, lamp = t === B.LAMP || t === B.LAMPW;
