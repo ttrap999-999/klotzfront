@@ -2221,7 +2221,7 @@ function newBR() {
       const e = {kind: 'soldier', name: names[k], ...h, wi, hp: 100, max: 100, shield: 0, x: sp.x, z: sp.z, feet: PRE.k + 1, vy: 0, r: .3, h: 1.8, phase: 'pre', jumpAt, heals: 0, bm: 0, alive: true, cd: rnd(.5, 1.5), think: 0, target: null, tx: N / 2, tz: N / 2, side: Math.random() < .5 ? 1 : -1, sideT: 0, anim: 0, flash: 0, punch: 0, skill: rnd(.7, 1.2), mats: [], onGround: false};
       e.g.traverse(o => { if (o.isMesh) e.mats.push(...[].concat(o.material)); });
       tagParts(e); h.head.traverse(o => o.userData.part = 'head');
-      if (k < squad.length) { e.team = 1; e.ox = rnd(-4, 4); e.oz = rnd(-4, 4); e.skill = 1.1; e.g.add(nameTag(e.name)); G.squad.push(e); }
+      if (k < squad.length) { e.team = 1; e.ox = rnd(-4, 4); e.oz = rnd(-4, 4); e.skill = 1.1; e.g.add(nameTag(e.name)); mateOutline(e.g); G.squad.push(e); }
       e.idx = k; if (MT) NET.bots.push(e);
       enemies.push(e);
     }
@@ -2252,6 +2252,11 @@ function updZone(dt) {
   zoneMesh.material.opacity = P.phase !== 'ground' ? .12 : .14 + .3 * (1 - sstep(6, 40, Math.abs(Z.r - Math.hypot(P.x - Z.cx, P.z - Z.cz))));
 }
 const outZone = (x, z) => Math.hypot(x - Z.cx, z - Z.cz) > Z.r;
+const MATE_MAT = new THREE.MeshBasicMaterial({color: 0x5cc8ff, side: THREE.BackSide, transparent: true, opacity: .55, depthWrite: false});
+function mateOutline(g) {
+  const list = []; g.traverse(o => { if (o.isMesh && !o.userData.ol && o.geometry && o.geometry.type === 'BoxGeometry' && !(o.material && o.material.map && o.material.transparent)) list.push(o); });
+  for (const o of list) { const m = new THREE.Mesh(o.geometry, MATE_MAT); m.userData.ol = true; m.scale.setScalar(1.12); m.renderOrder = -1; m.castShadow = false; o.add(m); }
+}
 function soldierTargets(e) { const out = []; if (NET.match?.host && !e.team) for (const r of NET.remote.values()) if (r.alive && !r.kn && r.phase === 'ground') out.push(r); if (!e.team && P.phase === 'ground' && G.hp > 0 && !P.knock) out.push(P); for (const o of enemies) if (o !== e && o.alive && o.phase === 'ground' && !(e.team && o.team)) out.push(o); return out; }
 function nameTag(name) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
@@ -3705,7 +3710,7 @@ function netRemote(p) {
   let r = NET.remote.get(p.peer);
   if (!r) {
     const pr = p.presence, sk = findC('skin', pr.sk) ? pr.sk : SKINS[0].id, pt = findC('paint', pr.pt) ? pr.pt : 'standard';
-    const av = makeHuman(sk, 0, pt); av.g.add(nameTag(peerName(p))); av.g.visible = false; scene.add(av.g);
+    const av = makeHuman(sk, 0, pt); mateOutline(av.g); av.g.add(nameTag(peerName(p))); av.g.visible = false; scene.add(av.g);
     r = {peer: p.peer, name: peerName(p), isRemote: true, kind: 'remote', av, pt, ch: findC('chute', pr.ch) ? pr.ch : 'standard', x: N / 2, z: N / 2, feet: 40, nx: N / 2, nz: N / 2, nf: 40, yaw: 0, ny: 0, phase: 'heli', ph: 'heli', alive: true, hp: 100, wi: 0, r: .3, h: 1.8, anim: 0, chute: null, seenAlive: false};
     NET.remote.set(p.peer, r); if (G && !G.squad.includes(r)) G.squad.push(r);
   }
