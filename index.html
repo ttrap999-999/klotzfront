@@ -110,7 +110,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--y);outline
 #weap .bbar svg{width:34px;height:34px}#weap .bbar button.on{background:#1e6fd9cc;border-color:#bff0ff;box-shadow:0 0 12px #5ad1ffaa}
 #weap .mats button{display:flex;align-items:center;gap:3px;min-width:0;min-height:0;height:30px;padding:2px 8px 2px 4px;border-radius:7px;background:#000a;border:2px solid #ffffff22;font:800 13px Rubik,sans-serif;color:#fff}
 #weap .mats button.on{border-color:#ffd23f}#weap .mats svg{width:24px;height:24px}
-.notouch #weap{top:auto!important;bottom:14px;left:auto;right:16px;transform:none}
+.notouch #weap{top:auto!important;bottom:14px!important;left:auto!important;right:16px!important;transform:none!important;margin:0!important;display:flex!important;visibility:visible!important;opacity:1!important;z-index:6}
+.notouch #hud.incar #weap{display:none!important}
 .notouch #hitems{display:none!important}
 .notouch #ammo{bottom:150px!important}
 body:not(.notouch) #weap{align-items:center}body:not(.notouch) #weap .slots{order:-1}body:not(.notouch) #weap .sl{width:46px;height:46px}body:not(.notouch) #weap .sl svg{width:36px;height:36px}
@@ -566,7 +567,7 @@ h2{font:clamp(15px,3vw,22px)/1.3 "Press Start 2P",monospace;margin:0 0 12px;colo
 #hudBar button:disabled{opacity:.35}#hudBar button.ok{background:linear-gradient(#ffd84a,#f0a500);color:#3a2200;border:0}
 #hud.editing .tb:not(#bDrop):not(#bPause),#hud.editing #hitems{display:flex!important;outline:2px dashed #ffffffaa;outline-offset:3px}
 .notouch #hud.editing #stick,#hud.editing #stick{display:block!important;outline:2px dashed #ffffffaa;outline-offset:3px}
-#hud.editing #ammo,#hud.editing #weap{outline:2px dashed #ffffffaa;outline-offset:3px;pointer-events:auto}
+#hud.editing #ammo,body:not(.notouch) #hud.editing #weap{outline:2px dashed #ffffffaa;outline-offset:3px;pointer-events:auto}
 #hud.editing .hsel{outline:3px solid #ffd23f!important;box-shadow:0 0 24px #ffd23f}
 #hud.editing:before{content:"";position:absolute;inset:0;background:#05081a88;pointer-events:none}
 /* Große Karte */
@@ -3106,7 +3107,8 @@ function openWheel() {
 function closeWheel() { $('emoWheel').classList.remove('show'); }
 $('emoWheel').addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); closeWheel(); if (b) playEmote(b.dataset.e); if (state === 'play') lock(); });
 /* ================= HUD-EDITOR ================= */
-const HUD_EDIT = ['stick', 'bFire', 'bJump', 'bAim', 'bCrouch', 'bBuild', 'bReload', 'hitems', 'ammo', 'bEmo', 'weap'];
+// am PC bleibt die Waffenleiste fest unten rechts und kann nicht verschoben werden
+const HUD_EDIT = ['stick', 'bFire', 'bJump', 'bAim', 'bCrouch', 'bBuild', 'bReload', 'hitems', 'ammo', 'bEmo', 'weap'].filter(id => TOUCH || id !== 'weap');
 const HUD_NAMES = {stick: 'Joystick', bFire: 'Feuer', bJump: 'Springen', bAim: 'Zielen', bCrouch: 'Ducken', bBuild: 'Block', bReload: 'Nachladen', hitems: 'Items', ammo: 'Munition', bEmo: 'Emotes', weap: 'Waffen'};
 let hudSel = null, hudDrag = null, hudFromMenu = false;
 function hudPos(id) { return (save.set.hud || {})[id]; }
