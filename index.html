@@ -157,6 +157,21 @@ body:not(.notouch) #weap .bbar:not(.on){display:none}body:not(.notouch) #weap .m
 @keyframes preFull{0%{transform:scale(.4);color:#fff;text-shadow:0 0 0 #3ddc57}35%{transform:scale(1.9);color:#3ddc57;text-shadow:0 0 30px #3ddc57,0 0 60px #3ddc57}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes preTag{0%,20%{transform:scale(2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}#preT small{display:block;font:800 12px Rubik,sans-serif;letter-spacing:.12em}
 #playBtn.rdy{background:linear-gradient(180deg,#ff8a8a,#d33 60%,#a11);color:#fff}
+#edUI{display:none;position:fixed;inset:0;z-index:60;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Rubik,sans-serif;pointer-events:none}
+#edUI>*{pointer-events:auto}#edCross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font:700 26px/1 sans-serif;text-shadow:0 0 3px #000;pointer-events:none!important}
+body:not(.notouch) #edCross{display:none}
+#edTop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#edUI button{background:#0b1630cc;color:#fff;border:1px solid #ffffff38;border-radius:9px;padding:8px 10px;font:700 13px Rubik,sans-serif;min-height:40px;backdrop-filter:blur(8px)}
+#edUI button.on{background:#ffd23f;color:#1a1300;border-color:#fff}
+#edTools,#edBrush{display:flex;gap:4px}#edBlocks{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;display:flex;gap:4px;max-width:calc(100% - 16px);overflow-x:auto;padding:4px;background:#0006;border-radius:12px}
+#edBlocks button{min-width:52px;padding:4px!important;display:flex;flex-direction:column;align-items:center;gap:2px}#edBlocks img{width:30px;height:30px;image-rendering:auto;border-radius:4px}#edBlocks small{font-size:10px}
+#edHelp{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;color:#fff;font:600 12px Rubik,sans-serif;text-shadow:0 1px 3px #000;text-align:center;max-width:94%;pointer-events:none!important}#edHelp.flash{color:#ffd23f;font-size:16px}
+#edStick{position:absolute;left:24px;bottom:100px;width:120px;height:120px;border-radius:50%;background:#ffffff1a;border:2px solid #ffffff40;pointer-events:none!important}#edStick i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffffa0}
+#edUD{position:absolute;right:16px;bottom:100px;display:flex;flex-direction:column;gap:10px}#edUD button{width:58px;height:58px;font-size:22px!important}
+body.notouch #edStick,body.notouch #edUD{display:none}
+#edPanel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);max-height:90vh;overflow:auto;background:#0b1630f2;border:1px solid #ffffff40;border-radius:16px;padding:18px;color:#fff;text-align:center}
+#edPanel.show{display:block}#edPanel h2{font:16px "Press Start 2P",monospace;margin:0 0 10px}#edPanel .mbtn{display:block;width:100%;margin:6px 0}
+.edunl{margin-top:12px;color:#fff;text-align:left}.edunl summary{cursor:pointer;opacity:.8}.edunl .row{display:flex;gap:6px;margin-top:8px}.edunl input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ffffff44;background:#0006;color:#fff;font:600 14px monospace}
 #lFriends{position:relative}#lFriends .badge{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#ff3b3b;color:#fff;font:800 11px/18px Rubik,sans-serif;font-style:normal;padding:0 4px}
 #party .fr .av{position:relative}#party .dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#6b7380;border:2px solid #0b1630}#party .dot.on{background:#3ddc57}
 #party .fi{flex:1;min-width:0}#party .fi b{display:block;overflow:hidden;text-overflow:ellipsis}#party .fb{display:flex;gap:6px;align-items:center}
@@ -644,7 +659,7 @@ h2{font:clamp(15px,3vw,22px)/1.3 "Press Start 2P",monospace;margin:0 0 12px;colo
   <div id="ltop">
     <div id="logo">KLOTZFRONT</div>
     <nav id="lnav"><button data-p="play" class="on">SPIELEN</button><button data-p="pass">BATTLE PASS</button><button data-p="spind">SPIND</button><button data-p="shop">ITEM-SHOP</button><button data-p="gems">JUWELEN</button></nav>
-    <div id="hdr"><div class="chip" id="gold"></div><div class="chip" id="gemsChip"></div><button id="lAcc" aria-label="Konto"></button><button id="lMusic" aria-label="Lobby-Musik"></button><button id="lFriends" aria-label="Freunde">👥</button><button id="lSet" aria-label="Einstellungen">⚙</button></div>
+    <div id="hdr"><div class="chip" id="gold"></div><div class="chip" id="gemsChip"></div><button id="lAcc" aria-label="Konto"></button><button id="lMusic" aria-label="Lobby-Musik"></button><button id="lFriends" aria-label="Freunde">👥</button><button id="lEdit" aria-label="Karten-Editor" title="Karten-Editor" style="display:none">🛠</button><button id="lSet" aria-label="Einstellungen">⚙</button></div>
   </div>
   <div id="toast"></div>
   <div class="page on" id="pg_play">
@@ -2775,8 +2790,9 @@ function newBR() {
   setTimeout(() => {
     const MR = Math.random;
     try {
-    if (MT) Math.random = seededRng(MT.seed);
-    MAPS[MAP_ID].gen(); buildPre(); Math.random = MR; finishWorld(.32); if (MT) Math.random = seededRng(MT.seed + 7);
+    const MY = !MT && MAP_ID === 'frost' && myMapActive();   // eigene Karte aus dem Editor
+    if (MT) Math.random = seededRng(MT.seed); else if (MY) Math.random = seededRng(save.myMap.seed);
+    MAPS[MAP_ID].gen(); if (MY) { Math.random = MR; const d = edDecode(save.myMap); edApply(d.ed, d.tr); } buildPre(); Math.random = MR; finishWorld(.32); if (MT) Math.random = seededRng(MT.seed + 7);
     scene.fog.far = save.gfx === 'hoch' ? 165 : save.gfx === 'mittel' ? 120 : 90; scene.fog.near = scene.fog.far * .4;
     { const seen = new Set(); chests = chests.filter(c => { const key = c.i + ',' + c.j; if (seen.has(key) || c.i < 1 || c.j < 1 || c.i >= N - 1 || c.j >= N - 1) return false; seen.add(key); return true; }); }
     chests.forEach(c => {
@@ -5207,7 +5223,7 @@ function renderKeys() {
 }
 /* ---------- Konto (Firebase: Anmeldung + Cloud-Speicher, ohne SDK) ---------- */
 const FB = {apiKey: 'AIzaSyC_BpP6VKkWIlOnjUJzy9cIemqL0kprTvE', projectId: 'block-gun-4afd7'};   // Projekt-Daten aus der Firebase-Konsole
-const ACC_SYNC = ['bpxp', 'bp', 'map', 'best', 'bestWave', 'prog', 'gold', 'gems', 'xp', 'lastDaily', 'wins', 'brBest', 'friends', 'recent', 'own', 'eq', 'nick', 'keys', 'fr'];
+const ACC_SYNC = ['edOwner', 'myMap', 'bpxp', 'bp', 'map', 'best', 'bestWave', 'prog', 'gold', 'gems', 'xp', 'lastDaily', 'wins', 'brBest', 'friends', 'recent', 'own', 'eq', 'nick', 'keys', 'fr'];
 const ACC = {user: null, busy: false, msg: '', err: '', mode: 'in', state: '', timer: null, pending: false};
 const accReady = () => !!(FB.apiKey && FB.projectId), PLAY_URL = 'https://ttrap999-999.github.io/klotzfront/';
 function accLoad() { try { return JSON.parse(localStorage.getItem('klotzfront-acc') || 'null'); } catch (e) { return null; } }
@@ -5293,14 +5309,16 @@ function accChip() {
   b.innerHTML = ACC.user ? `👤 <span>${esc(cleanNick(save.nick))}</span>${ACC.state === 'sync' ? ' ⟳' : ACC.state === 'err' ? ' ⚠' : ' ☁'}` : '👤 <span>ANMELDEN</span>';
 }
 function accUI() {
-  accChip(); if (!$('acc').classList.contains('show')) return;
+  accChip(); edChip(); if (!$('acc').classList.contains('show')) return;
   let h = '<h2>DEIN KONTO</h2>';
   if (!accReady()) h += '<p class="mhelp">Das Konto ist noch nicht eingerichtet. Sobald das Firebase-Projekt verbunden ist, kannst du dich hier anmelden.</p>';
   else if (ACC.user) {
     h += `<div class="accbox"><div class="accav">👤</div><div><b>${esc(cleanNick(save.nick))}</b><br><small>${esc(ACC.user.email)}</small></div></div>
       <p class="accst">${ACC.state === 'sync' ? '⟳ Wird gespeichert…' : ACC.state === 'err' ? '⚠ Gerade keine Verbindung. Wir versuchen es beim nächsten Speichern wieder.' : '☁ Fortschritt ist in deinem Konto gespeichert.'}</p>
       <p class="mhelp">Melde dich auf Handy, Tablet oder PC mit derselben E-Mail an. Dann hast du überall dein Gold, deine Juwelen, Level, Skins und Tasten.</p>
-      <button class="mbtn" id="accSync">⟳ JETZT SPEICHERN</button><button class="mbtn" id="accOut">ABMELDEN</button>`;
+      <button class="mbtn" id="accSync">⟳ JETZT SPEICHERN</button><button class="mbtn" id="accOut">ABMELDEN</button>`
+      + (isOwner() ? '<p class="mhelp">🛠 Der Karten-Editor ist für dein Konto freigeschaltet. Du findest ihn oben in der Lobby.</p>'
+        : `<details class="edunl"><summary>🔑 Freischalt-Code eingeben</summary><div class="row"><input id="edCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KF-XXXX-XXXX-XXXX"><button class="mbtn" id="edUnlockB">FREISCHALTEN</button></div><p class="mhelp" id="edUnlockMsg"></p></details>`);
   } else {
     const up = ACC.mode === 'up';
     h += `<div class="seg acctab"><button data-am="in" class="${up ? '' : 'on'}">ANMELDEN</button><button data-am="up" class="${up ? 'on' : ''}">REGISTRIEREN</button></div>
@@ -6889,6 +6907,7 @@ function loop(now) {
   if (save.set.fps) { fpsN++; fpsT += now - (fpsL || now); fpsL = now; if (fpsT > 500) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' FPS'; fpsN = fpsT = 0; } }
   try { netTick(dt); partyTickLobby(); updMM(); } catch (e) { console.warn(e); }
   if (state === 'lobby') { renderLobbyScene(dt); return; }
+  if (state === 'editor') edUpdate(dt);
   if ((state === 'play' || state === 'ending') && G) update(dt);
   updateParts(dt);
   { const pre = PRE.cells && PRE.cells.length ? PRE : null;   // keine Wolken durch die Startinsel
@@ -6900,8 +6919,187 @@ function loop(now) {
   if (state === 'play' && G?.tpCam && !P.car) { const sp = camera.position.clone(), sq = camera.quaternion.clone(); camera.position.copy(G.tpCam.p); camera.quaternion.copy(G.tpCam.q); sky.position.copy(camera.position); sunSprite.position.copy(camera.position).addScaledVector(SUN_DIR, 420); renderer.render(scene, camera); camera.position.copy(sp); camera.quaternion.copy(sq); }
   else renderer.render(scene, camera);
 }
+/* ================= KARTEN-EDITOR (nur für das freigeschaltete Konto) ================= */
+const ED_HASH = '8bc21fda725b3e28a5b80f888decf8998c0a4b24ed1c4bf2a9637cda8c60ad38';
+const isOwner = () => !!(ACC.user && save.edOwner && save.edOwner === ACC.user.uid);
+async function edUnlock(code) {
+  const c = String(code || '').trim().toUpperCase(); if (!c || !ACC.user) return false;
+  try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('klotzfront-editor:' + c)); const hex = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== ED_HASH) return false; save.edOwner = ACC.user.uid; persist(); edChip(); return true; } catch (e) { return false; }
+}
+function edChip() { const b = $('lEdit'); if (b) b.style.display = isOwner() ? '' : 'none'; }
+const ED_BLOCKS = [['GRASS', 'Gras'], ['DIRT', 'Erde'], ['SAND', 'Sand'], ['SNOW', 'Schnee'], ['GRAU', 'Fels'], ['GRAVEL', 'Kies'], ['STONE', 'Stein'], ['COBBLE', 'Pflaster'], ['ASPH', 'Asphalt'], ['SIDEWALK', 'Gehweg'],
+  ['PLANKS', 'Bretter'], ['LOG', 'Stamm'], ['LEAVES', 'Laub'], ['BRICK', 'Ziegel'], ['PLASTER', 'Putz'], ['CONCRETE', 'Beton'], ['GLASS', 'Glas'], ['WHITE', 'Weiß'], ['DARK', 'Dunkel'], ['ROOFR', 'Dach rot'], ['SLATE', 'Schiefer'], ['METAL', 'Metall'], ['HAY', 'Heu'], ['MWATER', 'Wasser']].filter(([k]) => B[k] != null);
+const ED_TOOLS = [['block', '🧱 Block'], ['hoch', '⛰ Hügel'], ['glatt', '▭ Ebnen'], ['baum', '🌲 Baum']];
+const ED = {on: false, x: 0, y: 0, z: 0, yaw: 0, pitch: -.5, tool: 'block', blk: 0, r: 2, inv: false, edits: new Map(), trees: new Map(), undo: [], stroke: null, dirty: false, mv: [0, 0], up: 0, look: null, stick: null, hl: null, panel: false};
+function edMap() { if (!save.myMap || typeof save.myMap !== 'object') save.myMap = {seed: (Math.random() * 1e9) | 0, ed: '', tr: '', use: true}; return save.myMap; }
+function edEncode() { const a = []; ED.edits.forEach((t, v) => a.push(v.toString(36) + '.' + t.toString(36))); const tr = []; ED.trees.forEach((t, k) => tr.push(k + (t ? ':' + [t.h, t.spruce ? 1 : 0, Math.round(t.s * 100)].join('.') : ':x')));
+  const m = edMap(); m.ed = a.join(','); m.tr = tr.join(','); }
+function edDecode(m) { const ed = new Map(), tr = new Map();
+  for (const s of (m.ed || '').split(',')) { if (!s) continue; const [a, b] = s.split('.'); const v = parseInt(a, 36), t = parseInt(b, 36); if (v >= 0 && t >= 0 && t < 256) ed.set(v, t); }
+  for (const s of (m.tr || '').split(',')) { if (!s) continue; const [k, d] = s.split(':'); if (d === 'x') tr.set(k, null); else { const [h, sp, sc] = d.split('.').map(Number); tr.set(k, {h, spruce: !!sp, s: sc / 100}); } }
+  return {ed, tr}; }
+function edApply(ed, tr) {   // gespeicherte Änderungen auf die frisch gebaute Karte legen
+  const max = N * N * HM; ed.forEach((t, v) => { if (v < max) vox[v] = t; });
+  tr.forEach((t, k) => { const [i, j] = k.split(',').map(Number); const ix = treeList.findIndex(q => Math.floor(q.x) === i && Math.floor(q.z) === j); if (ix >= 0) treeList.splice(ix, 1);
+    if (t) treeList.push({x: i + .5, y: edTreeBase(i, j), z: j + .5, h: t.h, spruce: t.spruce, snow: get(i, edTreeBase(i, j) - 1, j) === B.SNOW, s: t.s}); });
+}
+function edTreeBase(i, j) { let k = topAt(i, j); while (k > 0 && get(i, k - 1, j) === B.LOG) k--; return k; }
+function myMapActive() { return !NET.match && isOwner() && save.myMap && save.myMap.use && (save.myMap.ed || save.myMap.tr); }
+
+/* ---- Oberfläche ---- */
+function edBuildUI() {
+  if ($('edUI')) return;
+  const d = document.createElement('div'); d.id = 'edUI';
+  d.innerHTML = `<div id="edCross">+</div><div id="edTop"><button id="edMenuB">☰</button><div id="edTools"></div><div id="edBrush"></div><button id="edInv"></button><button id="edUndo">↶</button></div>
+    <div id="edBlocks"></div><div id="edHelp"></div>
+    <div id="edStick"><i></i></div><div id="edUD"><button id="edUp">▲</button><button id="edDn">▼</button></div>
+    <div id="edPanel"><h2>KARTEN-EDITOR</h2><p id="edInfo" class="mhelp"></p>
+      <button class="mbtn pri" data-ed="save">💾 SPEICHERN</button><button class="mbtn" data-ed="use"></button><button class="mbtn" data-ed="back">▶ WEITER BAUEN</button>
+      <button class="mbtn" data-ed="reset">↺ ALLE ÄNDERUNGEN LÖSCHEN</button><button class="mbtn" data-ed="seed">🎲 ANDERE GRUNDKARTE</button><button class="mbtn" data-ed="exit">✕ SPEICHERN & VERLASSEN</button></div>`;
+  document.getElementById('app').appendChild(d);
+  $('edBlocks').innerHTML = ED_BLOCKS.map(([k, n], q) => { const t = (BT[B[k]] || BT[B.DIRT])[k === 'GRASS' ? 0 : 1], c = document.createElement('canvas'); c.width = c.height = 32; c.getContext('2d').drawImage(atlasC, tileX(t), tileY(t), TS, TS, 0, 0, 32, 32);
+    return `<button data-b="${q}" title="${n}"><img src="${c.toDataURL()}" alt=""><small>${n}</small></button>`; }).join('');
+  $('edTools').innerHTML = ED_TOOLS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+  $('edBrush').innerHTML = [1, 2, 4, 7].map(r => `<button data-r="${r}">${r === 1 ? '•' : r === 2 ? '●' : r === 4 ? '⬤' : '◯'} ${r}</button>`).join('');
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audio();
+    if (b.dataset.b != null) { ED.blk = +b.dataset.b; if (ED.tool === 'baum' || ED.tool === 'glatt') ED.tool = 'block'; }
+    if (b.dataset.t) ED.tool = b.dataset.t; if (b.dataset.r) ED.r = +b.dataset.r;
+    if (b.id === 'edInv') ED.inv = !ED.inv; if (b.id === 'edUndo') edUndo(); if (b.id === 'edMenuB') edPanel(true);
+    const a = b.dataset.ed; if (a === 'save') { edSave(); showToastEd('Gespeichert ✔'); } if (a === 'back') edPanel(false);
+    if (a === 'use') { const m = edMap(); m.use = !m.use; persist(); }
+    if (a === 'reset' && confirm('Wirklich alle Änderungen an deiner Karte löschen?')) { ED.edits.clear(); ED.trees.clear(); ED.undo = []; edEncode(); persist(); edStart(true); return; }
+    if (a === 'seed' && confirm('Neue Grundkarte würfeln? Deine Änderungen werden dabei gelöscht.')) { const m = edMap(); m.seed = (Math.random() * 1e9) | 0; ED.edits.clear(); ED.trees.clear(); ED.undo = []; edEncode(); persist(); edStart(true); return; }
+    if (a === 'exit') { edExit(); return; }
+    edRender(); });
+  // Touch: links bewegen, rechts schauen, tippen = Werkzeug, lange halten = Gegenteil
+  const T = {};
+  addEventListener('touchstart', e => { if (state !== 'editor' || ED.panel) return; for (const t of e.changedTouches) { if (t.target.closest('button,#edPanel')) continue; e.preventDefault();
+    const st = 0, P0 = pt(t), inStick = P0.x < AW * .38 && P0.y > AH * .4;
+    if (inStick && !ED.stick) { ED.stick = {id: t.identifier, x: P0.x, y: P0.y}; T[t.identifier] = 'stick'; void st; }
+    else { T[t.identifier] = {x: P0.x, y: P0.y, lx: P0.x, ly: P0.y, t: performance.now(), moved: false, long: setTimeout(() => { const q = T[t.identifier]; if (q && !q.moved) { q.done = true; edAct(q.x, q.y, true); } }, 550)}; } } }, {passive: false});
+  addEventListener('touchmove', e => { if (state !== 'editor') return; for (const t of e.changedTouches) { const q = T[t.identifier]; if (!q) continue; e.preventDefault(); const P1 = pt(t);
+    if (q === 'stick') { const dx = P1.x - ED.stick.x, dy = P1.y - ED.stick.y, L = Math.min(1, Math.hypot(dx, dy) / 55), a = Math.atan2(dy, dx); ED.mv = [Math.cos(a) * L, Math.sin(a) * L]; $('edStick').firstElementChild.style.transform = `translate(${Math.cos(a) * L * 34}px,${Math.sin(a) * L * 34}px)`; }
+    else { if (Math.hypot(P1.x - q.x, P1.y - q.y) > 10) q.moved = true; ED.yaw -= (P1.x - q.lx) * .006; ED.pitch = clamp(ED.pitch - (P1.y - q.ly) * .006, -1.5, 1.5); q.lx = P1.x; q.ly = P1.y; } } }, {passive: false});
+  const tEnd = e => { for (const t of e.changedTouches) { const q = T[t.identifier]; if (!q) continue; delete T[t.identifier];
+    if (q === 'stick') { ED.stick = null; ED.mv = [0, 0]; $('edStick').firstElementChild.style.transform = ''; }
+    else { clearTimeout(q.long); if (!q.moved && !q.done && performance.now() - q.t < 450) edAct(q.x, q.y, false); } } };
+  addEventListener('touchend', tEnd); addEventListener('touchcancel', tEnd);
+  const hold = (id, v) => { const b = $(id); const on = e => { e.preventDefault(); e.stopPropagation(); ED.up = v; }, off = e => { e.preventDefault(); ED.up = 0; };
+    b.addEventListener('touchstart', on, {passive: false}); b.addEventListener('touchend', off); b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', off); };
+  hold('edUp', 1); hold('edDn', -1);
+  // PC
+  cvs.addEventListener('mousedown', e => { if (state !== 'editor' || ED.panel) return; if (document.pointerLockElement !== cvs) { lock(); return; } edAct(AW / 2, AH / 2, e.button === 2); });
+  cvs.addEventListener('contextmenu', e => { if (state === 'editor') e.preventDefault(); });
+  addEventListener('mousemove', e => { if (state === 'editor' && document.pointerLockElement === cvs) { ED.yaw -= e.movementX * .0024; ED.pitch = clamp(ED.pitch - e.movementY * .0024, -1.5, 1.5); } });
+  addEventListener('wheel', e => { if (state !== 'editor' || ED.panel) return; ED.blk = (ED.blk + (e.deltaY > 0 ? 1 : -1) + ED_BLOCKS.length) % ED_BLOCKS.length; edRender(); }, {passive: true});
+  addEventListener('keydown', e => { if (state !== 'editor') return; const c = e.code;
+    if (c === 'Escape') { edPanel(!ED.panel); return; } if (ED.panel) return;
+    if ((e.ctrlKey || e.metaKey) && c === 'KeyZ') { edUndo(); e.preventDefault(); return; }
+    if (/^Digit[1-9]$/.test(c)) { ED.blk = +c.slice(5) - 1; ED.tool = ED.tool === 'baum' || ED.tool === 'glatt' ? 'block' : ED.tool; }
+    if (c === 'KeyT') ED.tool = ED_TOOLS[(ED_TOOLS.findIndex(t => t[0] === ED.tool) + 1) % ED_TOOLS.length][0];
+    if (c === 'KeyR') ED.r = [1, 2, 4, 7][([1, 2, 4, 7].indexOf(ED.r) + 1) % 4];
+    if (c === 'KeyQ') ED.inv = !ED.inv; edRender(); });
+  addEventListener('pointerlockchange', () => { if (state === 'editor' && !document.pointerLockElement && !ED.panel && !TOUCH) edPanel(true); });
+}
+function showToastEd(t) { const h = $('edHelp'); h.textContent = t; h.classList.add('flash'); clearTimeout(showToastEd.t); showToastEd.t = setTimeout(() => { h.classList.remove('flash'); edRender(); }, 1400); }
+function edPanel(on) { ED.panel = on; $('edPanel').classList.toggle('show', on); if (on && document.pointerLockElement) document.exitPointerLock?.(); edRender(); }
+function edRender() {
+  if (!$('edUI')) return; const m = edMap();
+  $('edBlocks').querySelectorAll('button').forEach((b, q) => b.classList.toggle('on', q === ED.blk && (ED.tool === 'block' || ED.tool === 'hoch')));
+  $('edTools').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === ED.tool));
+  $('edBrush').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.r === ED.r));
+  $('edBrush').style.display = ED.tool === 'block' || ED.tool === 'baum' ? 'none' : '';
+  $('edInv').textContent = ED.tool === 'block' ? (ED.inv ? '⛏ ABBAUEN' : '➕ SETZEN') : ED.tool === 'hoch' ? (ED.inv ? '⬇ SENKEN' : '⬆ HEBEN') : ED.tool === 'baum' ? (ED.inv ? '🪓 FÄLLEN' : '🌱 PFLANZEN') : '▭ EBNEN';
+  $('edInv').style.display = ED.tool === 'glatt' ? 'none' : '';
+  if (!$('edHelp').classList.contains('flash')) $('edHelp').textContent = TOUCH ? 'Links: fliegen · rechts ziehen: umsehen · tippen: ' + $('edInv').textContent.slice(2).toLowerCase() + ' · lange halten: Gegenteil'
+    : 'WASD fliegen · Leertaste/C hoch/runter · Shift schnell · Linksklick: ' + $('edInv').textContent.slice(2).toLowerCase() + ' · Rechtsklick: Gegenteil · T Werkzeug · R Pinsel · 1–9/Mausrad Block · Strg+Z zurück · Esc Menü';
+  $('edPanel').querySelector('[data-ed=use]').textContent = m.use ? '✔ IN MEINEN RUNDEN BENUTZEN: AN' : '✖ IN MEINEN RUNDEN BENUTZEN: AUS';
+  $('edInfo').textContent = `${ED.edits.size} geänderte Blöcke · ${ED.trees.size} Baum-Änderungen. Deine Karte gilt in deinen Solo-Runden auf Frostmere Island, wenn „Benutzen“ an ist.`;
+}
+
+/* ---- Bearbeiten ---- */
+function edSet(i, k, j, t) {
+  if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1 || k < 1 || k >= HM - 1) return; const v = vi(i, k, j), o = vox[v]; if (o === t) return;
+  ED.stroke.push([v, o, ED.edits.has(v) ? ED.edits.get(v) : undefined]); ED.edits.set(v, t); vox[v] = t; markDirty(i, j); ED.dirty = true;
+}
+function edHit(sx, sy) {
+  const rc = new THREE.Raycaster(); rc.setFromCamera({x: sx / AW * 2 - 1, y: -(sy / AH * 2 - 1)}, camera); const d = rc.ray.direction, o = camera.position;
+  for (let t = .3; t < 260; t += .1) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, i = Math.floor(x), k = Math.floor(y), j = Math.floor(z); if (i < 0 || j < 0 || i >= N || j >= N || k < 0) { if (k < 0) return null; continue; }
+    if (k < HM && vox[vi(i, k, j)]) { const pt = t - .1, pi = Math.floor(o.x + d.x * pt), pk = Math.floor(o.y + d.y * pt), pj = Math.floor(o.z + d.z * pt); return {i, k, j, pi, pk, pj}; }
+    if (WL > 0 && y < WL - .4 && (waterCells.has(j * N + i) || oceanCells.has(j * N + i))) return {i, k: Math.floor(WL) - 1, j, pi: i, pk: Math.floor(WL), pj: j, water: true}; }
+  return null;
+}
+function edTopNat(i, j) { let k = topAt(i, j); while (k > 1 && !NATB[vox[vi(i, k - 1, j)]] && vox[vi(i, k - 1, j)] !== 0) k--; return k; }
+function edAct(sx, sy, alt) {
+  const h = edHit(sx, sy); if (!h) return; const inv = ED.inv !== !!alt; ED.stroke = []; const bt = B[ED_BLOCKS[ED.blk][0]];
+  if (ED.tool === 'block') { if (inv) { const r = 0; for (let a = -r; a <= r; a++) edSet(h.i + a, h.k, h.j, 0); edTreeCut(h.i, h.j, true); } else if (!h.water || bt) edSet(h.pi, h.pk, h.pj, bt); }
+  else if (ED.tool === 'hoch' || ED.tool === 'glatt') {
+    const R = ED.r, tgt = h.k + 1;
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { const dd = Math.hypot(a, b); if (dd > R + .3) continue; const i = h.i + a, j = h.j + b; if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1) continue;
+      const top = topAt(i, j), cur = top > 0 ? vox[vi(i, top - 1, j)] : B.DIRT, surf = NATB[cur] ? cur : B.GRASS;
+      if (ED.tool === 'glatt') { if (top > tgt) { for (let k = top - 1; k >= tgt; k--) edSet(i, k, j, 0); edSet(i, tgt - 1, j, surf === B.DIRT ? B.GRASS : surf); edTreeCut(i, j, false); }
+        else if (top < tgt) { if (top > 0 && cur === B.GRASS) edSet(i, top - 1, j, B.DIRT); for (let k = top; k < tgt; k++) edSet(i, k, j, k === tgt - 1 ? surf : B.DIRT); } continue; }
+      const n = Math.max(1, Math.round((R > 1 ? 1 - (dd / (R + 1)) ** 2 : 1) * 2));   // in der Mitte stärker
+      if (!inv) { if (top + n >= HM - 2) continue; if (cur === B.GRASS || cur === B.SNOW) edSet(i, top - 1, j, B.DIRT); const nt = bt && NATB[bt] ? bt : surf; for (let k = top; k < top + n; k++) edSet(i, k, j, k === top + n - 1 ? nt : B.DIRT); edTreeLift(i, j); }
+      else { if (top - n < 2) continue; for (let k = top - 1; k >= top - n; k--) edSet(i, k, j, 0); const below = vox[vi(i, top - n - 1, j)]; if (below === B.DIRT) edSet(i, top - n - 1, j, surf === B.SNOW ? B.SNOW : B.GRASS); edTreeCut(i, j, false); } } }
+  else if (ED.tool === 'baum') { if (inv) edTreeCut(h.i, h.j, true); else edTreePlant(h.pi, h.pj); }
+  if (ED.stroke.length || ED.stroke.tree) { ED.undo.push(ED.stroke); if (ED.undo.length > 60) ED.undo.shift(); } ED.stroke = null; if (ED.treeDirty) { ED.treeDirty = false; buildTrees(); } tone(520, .05, 'triangle', .04, 1.3);
+}
+function edTreeCut(i, j, near) {
+  for (const q of treeList.slice()) { const ti = Math.floor(q.x), tj = Math.floor(q.z); if (near ? Math.abs(ti - i) <= 1 && Math.abs(tj - j) <= 1 : ti === i && tj === j) {
+    for (let k = q.y; k < q.y + q.h + 1; k++) if (get(ti, k, tj) === B.LOG) edSet(ti, k, tj, 0);
+    const key = ti + ',' + tj; (ED.stroke.tree ||= []).push([key, ED.trees.has(key) ? ED.trees.get(key) : undefined, q]); ED.trees.set(key, null); treeList.splice(treeList.indexOf(q), 1); ED.treeDirty = true; } }
+}
+function edTreeLift(i, j) { const q = treeList.find(t => Math.floor(t.x) === i && Math.floor(t.z) === j); if (q) { q.y = edTreeBase(i, j); ED.treeDirty = true; } }
+function edTreePlant(i, j) {
+  if (i < 2 || j < 2 || i >= N - 2 || j >= N - 2 || treeList.some(t => Math.abs(Math.floor(t.x) - i) < 2 && Math.abs(Math.floor(t.z) - j) < 2)) return;
+  const b = topAt(i, j), gv = b > 0 ? get(i, b - 1, j) : 0; if (b < 1 || !NATB[gv] || b + 13 >= HM) { showToastEd('Bäume nur auf Gras, Erde oder Schnee'); return; }
+  const spruce = gv === B.SNOW || Math.random() < .35, h = spruce ? 7 + (Math.random() * 4 | 0) : 4 + (Math.random() * 3 | 0), s = .85 + Math.random() * .4;
+  for (let k = b; k < b + h; k++) edSet(i, k, j, B.LOG);
+  const t = {x: i + .5, y: b, z: j + .5, h, spruce, snow: gv === B.SNOW, s}, key = i + ',' + j; (ED.stroke.tree ||= []).push([key, ED.trees.has(key) ? ED.trees.get(key) : undefined, null, t]);
+  ED.trees.set(key, {h, spruce, s}); treeList.push(t); ED.treeDirty = true;
+}
+function edUndo() {
+  const s = ED.undo.pop(); if (!s) return;
+  for (let q = s.length - 1; q >= 0; q--) { const [v, o, prev] = s[q]; vox[v] = o; if (prev === undefined) ED.edits.delete(v); else ED.edits.set(v, prev); const c = Math.floor(v / HM); markDirty(c % N, Math.floor(c / N)); }
+  if (s.tree) { for (let q = s.tree.length - 1; q >= 0; q--) { const [key, prev, removed, added] = s.tree[q]; if (prev === undefined) ED.trees.delete(key); else ED.trees.set(key, prev); if (removed) treeList.push(removed); if (added) { const ix = treeList.indexOf(added); if (ix >= 0) treeList.splice(ix, 1); } } buildTrees(); }
+  ED.dirty = true; edRender();
+}
+function edSave() { edEncode(); persist(); ED.dirty = false; edRender(); }
+
+/* ---- Starten / Beenden ---- */
+function edStart(again) {
+  if (!isOwner()) return; edBuildUI(); const m = edMap(), dec = again ? {ed: ED.edits, tr: ED.trees} : edDecode(m); ED.edits = dec.ed; ED.trees = dec.tr; if (!again) ED.undo = [];
+  setState('editor'); $('edUI').style.display = 'none'; clearWorld(); busy(true, 'EDITOR WIRD GELADEN…', 'Frostmere Island');
+  setTimeout(() => { const MR = Math.random; try { MAP_ID = 'frost'; Math.random = seededRng(m.seed); MAPS.frost.gen(); Math.random = MR; edApply(ED.edits, ED.trees); finishWorld(0); } catch (e) { Math.random = MR; console.error(e); }
+    scene.fog.far = 300; scene.fog.near = 140; ED.x = N / 2; ED.z = N / 2 + 60; ED.y = HM + 20; ED.yaw = 0; ED.pitch = -.55; ED.panel = false; $('edPanel').classList.remove('show');
+    if (!ED.hl) { ED.hl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({color: 0xffd23f})); scene.add(ED.hl); }
+    ED.hl.visible = true; busy(false); $('edUI').style.display = 'block'; edRender(); }, 60);
+}
+function edExit() { edSave(); edPanel(false); if (ED.hl) ED.hl.visible = false; $('edUI').style.display = 'none'; if (document.pointerLockElement) document.exitPointerLock?.(); clearWorld(); setState('lobby'); }
+function edUpdate(dt) {
+  if (!ED.panel) {
+    const k = kdown, sp = (keys.ShiftLeft || keys.ShiftRight ? 60 : 22) * dt; let fx = ED.mv[0], fz = ED.mv[1];
+    if (!TOUCH) { fx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); fz = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0); } void k;
+    const s = Math.sin(ED.yaw), c = Math.cos(ED.yaw); ED.x += (fx * c + fz * s) * sp; ED.z += (-fx * s + fz * c) * sp;
+    ED.y += ((keys.Space ? 1 : 0) - (keys.KeyC || keys.ControlLeft ? 1 : 0) + ED.up) * sp; ED.x = clamp(ED.x, -40, N + 40); ED.z = clamp(ED.z, -40, N + 40); ED.y = clamp(ED.y, 2, HM + 90);
+  }
+  camera.rotation.order = 'YXZ'; camera.rotation.set(ED.pitch, ED.yaw, 0); camera.position.set(ED.x, ED.y, ED.z); sky.position.copy(camera.position);
+  sun.position.set(ED.x + 36, 80, ED.z + 24); sun.target.position.set(ED.x, 0, ED.z); sun.target.updateMatrixWorld();
+  if (camera.fov !== save.set.fov) { camera.fov = save.set.fov; camera.updateProjectionMatrix(); }
+  flushDirty(8);
+  if (ED.hl) { const h = !TOUCH && !ED.panel ? edHit(AW / 2, AH / 2) : null; ED.hl.visible = !!h;
+    if (h) { const big = ED.tool === 'hoch' || ED.tool === 'glatt', r = big ? ED.r * 2 + 1 : 1, place = !ED.inv && (ED.tool === 'block' || ED.tool === 'baum');
+      ED.hl.scale.set(r, big ? .3 : 1, r); ED.hl.position.set((place ? h.pi : h.i) + .5, (place ? h.pk : h.k) + (big ? 1 : .5), (place ? h.pj : h.j) + .5); } }
+}
+
+$('lEdit').onclick = () => { audio(); if (isOwner()) edStart(); };
+$('acc').addEventListener('click', async e => { if (e.target.id !== 'edUnlockB') return; const ok = await edUnlock($('edCode')?.value); if (ok) accUI(); else { const m = $('edUnlockMsg'); if (m) m.textContent = 'Der Code stimmt nicht.'; } });
+$('acc').addEventListener('keydown', e => { if (e.target.id === 'edCode') e.stopPropagation(); });
+edChip();
 layout();
-window.__kf = {scene, sm: () => ({GF, GH, SH}), wat: () => ({WL, river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
+window.__kf = {scene, ed: {ACC, edUnlock, edStart, edAct, edUndo, edExit, ED, isOwner, save: () => save, vi, vox: () => vox}, sm: () => ({GF, GH, SH}), wat: () => ({WL, river: [...riverCells].filter((c, i) => i % 50 === 0), sea: [...oceanCells].filter((c, i) => i % 500 === 0)}), paths: () => MAPPATHS, rbuf: () => RBUF, chk: () => [chunks.size, dirtyCh.size], snd: {STEP_SND, surfAt, sfx, SFX, AC: () => AC, urbanAt, nat: () => [natLvl, !!natSnd]}, P, atlas: () => atlasC.toDataURL(), fm: () => FM, bld: () => BLD, get: (i, k, j) => get(i, k, j), mapId: () => MAP_ID, setMap: m => { save.map = m; }, labels: () => labels, chests: () => chests, N: () => N, cars: () => CARS, carHitT: (c, d) => carHit(c, d), carShotT: (c, d) => carShot(c, d, new THREE.Vector3(c.x, c.y + 1, c.z)), carUse: () => carUse(), carCam: m => { carCamMode = m; }, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
 { const L = $('load'); L.classList.add('done'); setTimeout(() => L.classList.add('fade'), 500); setTimeout(() => L.remove(), 1000); }
 
 $('partyBtn').onclick = () => { audio(); openParty(); };
