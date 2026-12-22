@@ -1181,7 +1181,7 @@ tileDraw.forEach(([name, fn], k) => { const cx = (k % ACOLS) * TS, cy = (k / ACO
 const atlas = new THREE.CanvasTexture(atlasC); atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false;
 function tileCanvasTex(name) { const c = document.createElement('canvas'); c.width = c.height = TS; const k = TILE[name]; c.getContext('2d').drawImage(atlasC, (k % ACOLS) * TS, (k / ACOLS | 0) * TS, TS, TS, 0, 0, TS, TS); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; }
 
-const B = {AIR: 0, GRASS: 1, DIRT: 2, GRAU: 3, COBBLE: 4, ASPH: 5, PLASTER: 6, FACH: 7, SLATE: 8, ROOFR: 9, ROOFS: 10, PLANKS: 11, LOG: 12, LEAVES: 13, SPRUCE: 14, CRATE: 15, SAND: 16, GRAVEL: 17, CHURCH: 18, GLASS: 19, SHUTTER: 20, FIELD: 21, QUARRY: 22, BRICK: 23, HAY: 24, WHITE: 25, DARK: 26, CONCRETE: 27, CURTAIN: 28};
+const B = {AIR: 0, GRASS: 1, DIRT: 2, GRAU: 3, COBBLE: 4, ASPH: 5, PLASTER: 6, FACH: 7, SLATE: 8, ROOFR: 9, ROOFS: 10, PLANKS: 11, LOG: 12, LEAVES: 13, SPRUCE: 14, CRATE: 15, SAND: 16, GRAVEL: 17, CHURCH: 18, GLASS: 19, SHUTTER: 20, FIELD: 21, QUARRY: 22, BRICK: 23, HAY: 24, WHITE: 25, DARK: 26, CONCRETE: 27, CURTAIN: 28, SNOW: 29};
 const BT = [];
 const tt = (t, s = t, b = s) => [TILE[t], TILE[s], TILE[b]];
 BT[B.GRASS] = tt('grassTop', 'grassSide', 'dirt'); BT[B.DIRT] = tt('dirt'); BT[B.GRAU] = tt('grau'); BT[B.COBBLE] = tt('cobble'); BT[B.ASPH] = tt('asph');
@@ -1189,8 +1189,8 @@ BT[B.PLASTER] = tt('plaster'); BT[B.FACH] = tt('plaster', 'fach'); BT[B.SLATE] =
 BT[B.PLANKS] = tt('planks'); BT[B.LOG] = tt('logTop', 'logSide'); BT[B.LEAVES] = tt('leaves'); BT[B.SPRUCE] = tt('spruce'); BT[B.CRATE] = tt('crate');
 BT[B.SAND] = tt('sand'); BT[B.GRAVEL] = tt('gravel'); BT[B.CHURCH] = tt('church'); BT[B.GLASS] = tt('glass'); BT[B.SHUTTER] = tt('shutter');
 BT[B.CONCRETE] = tt('concrete'); BT[B.CURTAIN] = tt('concrete', 'curtain', 'concrete');
-BT[B.FIELD] = tt('field', 'dirt'); BT[B.QUARRY] = tt('gravel', 'quarry', 'quarry'); BT[B.BRICK] = tt('brick'); BT[B.HAY] = tt('hay'); BT[B.WHITE] = tt('white'); BT[B.DARK] = tt('dark');
-const MAPCOL = {27: '#b9b6ae', 28: '#3f6f98', 1: '#5aa842', 2: '#86593a', 3: '#7a8273', 4: '#8b8e92', 5: '#4f5257', 6: '#eae4d8', 7: '#d9cfc0', 8: '#454c57', 9: '#b04a31', 10: '#3a3f47', 11: '#a77a4b', 12: '#6b4a2b', 13: '#3c8f3a', 14: '#24563a', 15: '#c98d4b', 16: '#e3cf98', 17: '#8d8a84', 18: '#d8cfba', 19: '#a0cdeb', 20: '#2f6e3c', 21: '#7a5a34', 22: '#9da09b', 23: '#b8533a', 24: '#e2c35a', 25: '#ffffff', 26: '#2a2f38'};
+BT[B.FIELD] = tt('field', 'dirt'); BT[B.QUARRY] = tt('gravel', 'quarry', 'quarry'); BT[B.BRICK] = tt('brick'); BT[B.HAY] = tt('hay'); BT[B.WHITE] = tt('white'); BT[B.DARK] = tt('dark'); BT[B.SNOW] = tt('white', 'white', 'dirt');
+const MAPCOL = {29: '#f2f6fa', 27: '#b9b6ae', 28: '#3f6f98', 1: '#5aa842', 2: '#86593a', 3: '#7a8273', 4: '#8b8e92', 5: '#4f5257', 6: '#eae4d8', 7: '#d9cfc0', 8: '#454c57', 9: '#b04a31', 10: '#3a3f47', 11: '#a77a4b', 12: '#6b4a2b', 13: '#3c8f3a', 14: '#24563a', 15: '#c98d4b', 16: '#e3cf98', 17: '#8d8a84', 18: '#d8cfba', 19: '#a0cdeb', 20: '#2f6e3c', 21: '#7a5a34', 22: '#9da09b', 23: '#b8533a', 24: '#e2c35a', 25: '#ffffff', 26: '#2a2f38'};
 
 /* ================= VOXEL WORLD ================= */
 let N = 40, HM = 20, vox = new Uint8Array(N * N * HM), WL = -10, waterCells = new Set(), oceanCells = new Set(), riverCells = new Set();
@@ -1378,7 +1378,7 @@ function treeCubes(t, out) {
     push(J(-.3), cy + 2, J(.3), 1.4, .9, 1.4, ry + .2, base, 1.22);
   } else {
     const base = pick(SPRC), tiers = Math.max(4, Math.round(h * .62)), y0 = 2.2, step = (h + .4 - y0) / tiers;
-    for (let L = 0; L < tiers; L++) { const w = (2.9 - L / tiers * 2.2) * rnd(.95, 1.05); push(0, y0 + L * step, 0, w, .8, w, (L % 2) * .785 + rnd(-.08, .08), base, .72 + L / tiers * .45); }
+    for (let L = 0; L < tiers; L++) { const w = (2.9 - L / tiers * 2.2) * rnd(.95, 1.05), ry = (L % 2) * .785 + rnd(-.08, .08); push(0, y0 + L * step, 0, w, .8, w, ry, base, .72 + L / tiers * .45); if (t.snow) push(0, y0 + L * step + .42, 0, w * .82, .22, w * .82, ry, 0xf4f8fc, 1); }
     push(0, h + .7, 0, .6, 1.2, .6, 0, base, 1.15);
   }
 }
@@ -1397,6 +1397,16 @@ function buildTrees() {
   groups.forEach((l, k) => { if (!l.length) return; const [a, b] = k.split(',').map(Number), m = foliageMesh(l); m.userData.cx = a * R + R / 2; m.userData.cz = b * R + R / 2; m.castShadow = sh; scene.add(m); treeMeshes.push(m); });
 }
 /* ---------- Sturm: Regen, Blitze, Dunkelheit ---------- */
+let SNOW_AREA = null;
+const SNOWFX = {pts: null, n: 700};
+function updSnow(dt, px, py, pz) {
+  const A = SNOW_AREA, inA = A && G && G.mode === 'br' && !(G.pre > 0) && Math.hypot(px - A.x, pz - A.z) < A.r + 10;
+  if (!inA) { if (SNOWFX.pts) SNOWFX.pts.visible = false; return; }
+  if (!SNOWFX.pts) { const g = new THREE.BufferGeometry(), a = new Float32Array(SNOWFX.n * 3); for (let q = 0; q < a.length; q += 3) { a[q] = rnd(-20, 20); a[q + 1] = rnd(-4, 16); a[q + 2] = rnd(-20, 20); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); SNOWFX.pts = new THREE.Points(g, new THREE.PointsMaterial({color: 0xffffff, size: .14, transparent: true, opacity: .9, depthWrite: false})); SNOWFX.pts.frustumCulled = false; scene.add(SNOWFX.pts); }
+  const P2 = SNOWFX.pts, a = P2.geometry.attributes.position.array, t = performance.now() / 1000; P2.visible = true; P2.position.set(px, py, pz);
+  for (let q = 0; q < a.length; q += 3) { a[q + 1] -= dt * 1.6; a[q] += Math.sin(t + q) * dt * .4; if (a[q + 1] < -4) { a[q + 1] = 16; a[q] = rnd(-20, 20); a[q + 2] = rnd(-20, 20); } }
+  P2.geometry.attributes.position.needsUpdate = true;
+}
 const STORM = {k: 0, flash: 0, next: 3, bolt: null, boltT: 0};
 const stormFog = new THREE.Color(0x3a2040), stormTop = new THREE.Color(0x1d1030), stormBot = new THREE.Color(0x6a3a58), skyTop0 = new THREE.Color(0x2b7ae8), _c = new THREE.Color();
 const RAIN_N = 1400, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RAIN_N * 6);
@@ -1521,10 +1531,10 @@ function house(i0, j0, w, d, style, door, opts = {}) {
   mark(i0 - 1, j0 - 1, i0 + w, j0 + d);
 }
 function tree(i, j, spruce) {
-  const b = topAt(i, j); if (b < 1 || get(i, b - 1, j) !== B.GRASS || b + 13 >= HM) return;
+  const b = topAt(i, j), gv = b > 0 ? get(i, b - 1, j) : 0; if (b < 1 || (gv !== B.GRASS && gv !== B.SNOW) || b + 13 >= HM) return; if (gv === B.SNOW) spruce = true;
   const h = spruce ? 7 + (Math.random() * 4 | 0) : 4 + (Math.random() * 3 | 0);
   for (let k = b; k < b + h; k++) put(i, k, j, B.LOG);
-  treeList.push({x: i + .5, y: b, z: j + .5, h, spruce, s: .85 + Math.random() * .4});
+  treeList.push({x: i + .5, y: b, z: j + .5, h, spruce, snow: gv === B.SNOW, s: .85 + Math.random() * .4});
   used[j * N + i] = 2;
 }
 
@@ -1768,6 +1778,21 @@ function genLindlar() {
     caveSpots.push({x: x + 1.2, z: z, k, ei: v.i + .5, ej: v.j + .5, ang: v.ang});
   }
   caves.forEach(v => labels.push(['Höhle', v.i, v.j + 3]));
+  // Schneegipfel: höchster freier Berg
+  { let bi = 0, bj = 0, bh = -1;
+    for (let j = 24; j < N - 24; j += 2) for (let i = 24; i < N - 24; i += 2) { const c = j * N + i; if (used[c] || waterCells.has(c)) continue; let ok = 0; for (let a = -12; a <= 12; a += 6) for (let b = -12; b <= 12; b += 6) if (!used[(j + b) * N + i + a]) ok++; const t = topAt(i, j); if (ok > 21 && t > bh) { bh = t; bi = i; bj = j; } }
+    SNOW_AREA = {x: bi + .5, z: bj + .5, r: 24};
+    for (let j = bj - 26; j <= bj + 26; j++) for (let i = bi - 26; i <= bi + 26; i++) {
+      if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1) continue;
+      const d = Math.hypot(i - bi, j - bj) + (Math.sin(i * .7) + Math.cos(j * .6)) * 2; if (d > 22) continue;
+      const t = topAt(i, j), v = get(i, t - 1, j);
+      if (t > 0 && (v === B.GRASS || v === B.DIRT || v === B.GRAU || v === B.GRAVEL || v === B.FIELD)) put(i, t - 1, j, B.SNOW);
+      if (d < 8 && t > 0 && Math.random() < .03 && !used[j * N + i]) { put(i, t, j, B.SNOW); if (Math.random() < .5) put(i, t + 1, j, B.SNOW); }
+    }
+    for (let n = 0; n < 38; n++) { const a = Math.random() * 6.28, r = 5 + Math.random() * 16, i = Math.round(bi + Math.cos(a) * r), j = Math.round(bj + Math.sin(a) * r); if (!used[j * N + i]) tree(i, j, true); }
+    for (let n = 0; n < 3; n++) { const a = n * 2.1 + Math.random(), i = Math.round(bi + Math.cos(a) * 9), j = Math.round(bj + Math.sin(a) * 9); if (!used[j * N + i]) chests.push({i, j, k: topAt(i, j)}); }
+    labels.push(['Schneegipfel', bi, bj + 4]);
+  }
   // Wald
   for (let n = 0; n < 1800; n++) {
     const i = 2 + (Math.random() * (N - 4) | 0), j = 2 + (Math.random() * (N - 4) | 0);
@@ -3486,7 +3511,7 @@ function update(dt) {
     G.waveDone = true; showMsg('WELLE GESCHAFFT!'); SFX.wave(); G.score += G.wave * 25; G.gold += 5 + G.wave * 2;
     setTimeout(() => { if (state === 'play' && G?.waveDone) { for (const k of [...pickups]) if (k.kind === 'coin') { G.coins += k.val; G.score += k.val; } pickups.forEach(k => scene.remove(k.m)); pickups = []; addGold(G.gold); G.gold = 0; save.prog = progSnapshot(); persist(); setState('shop'); renderShop(); } }, 2200);
   }
-  updStorm(dt); updMark(dt); updReload(dt);
+  updStorm(dt); updSnow(dt, P.x, P.eyeY ?? P.feet, P.z); updMark(dt); updReload(dt);
   const fx = Math.round(P.x), fz = Math.round(P.z);
   sun.position.set(fx + 36, 80, fz + 24); sun.target.position.set(fx, 0, fz); sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);
@@ -4579,7 +4604,7 @@ function loop(now) {
   renderer.render(scene, camera);
 }
 layout();
-window.__kf = {P, get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
+window.__kf = {P, snow: () => SNOW_AREA, topAt: (i, j) => topAt(i, j), get G() { return G; }, get Z() { return Z; }, renderer, STORM, treeMeshes: () => treeMeshes, get caveSpots() { return caveSpots; }, get caveGems() { return caveGems; }, get pickups() { return pickups; }, dropPickup, endBR, showEndFx, sfx, get sndBuf() { return sndBuf; }, NET, hitSoldier, get enemies() { return enemies; }, TEAM, inp, keys, hurt, get vans() { return vans; }, get gibs() { return gibs; }, music: () => [custName, !!custAudio && !custAudio.paused, custAudio ? +custAudio.volume.toFixed(2) : -1], dbgRay: () => { ray.setFromCamera(v2.set(0, 0), camera); const o = ray.ray.origin; return [o.x, o.y, o.z, rayBlock(o, ray.ray.direction, 3.6)]; }};
 { const L = $('load'); L.classList.add('done'); setTimeout(() => L.classList.add('fade'), 500); setTimeout(() => L.remove(), 1000); }
 
 $('partyBtn').onclick = () => { audio(); openParty(); };
