@@ -1434,7 +1434,7 @@ const leafTex = (() => { const c = document.createElement('canvas'); c.width = c
 const leafMat = windify(new THREE.MeshLambertMaterial({map: leafTex}), 'inst');
 const leafDepth = windify(new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking}), 'inst');
 const OAKC = ['#4a8a30', '#55963a', '#3f7d2b', '#5f9f3c', '#4f8a2f'], SPRC = ['#24583a', '#2b6643', '#1f4d33', '#336f4a', '#2a5e3c'];
-let treeList = [], treeMeshes = [];
+let treeList = [], treeMeshes = [], MAPPATHS = [];
 function treeCubes(t, out) {
   const {x, y, z, h, s} = t, col = new THREE.Color(), J = v => v + rnd(-.15, .15);
   const push = (dx, dy, dz, sx, sy, sz, ry, base, lit) => { col.set(base).multiplyScalar(lit * rnd(.92, 1.08)); out.push({x: x + dx * s, y: y + dy, z: z + dz * s, sx: sx * s, sy: sy * s, sz: sz * s, ry, c: col.clone(), sw: clamp(dy / (h + 3), .15, 1)}); };
@@ -1546,7 +1546,7 @@ function makeNoise() {
 }
 let chests = [], labels = [], used = new Uint8Array(0), caveSpots = [], caveGems = [], caveGemMesh = null;
 const BLD = [];
-function alloc(n, h) { N = n; HM = h; vox = new Uint8Array(N * N * HM); waterCells = new Set(); oceanCells = new Set(); riverCells = new Set(); treeList = []; chests = []; labels = []; caveSpots = []; caveGems = []; BLD.length = 0; used = new Uint8Array(N * N); }
+function alloc(n, h) { N = n; HM = h; vox = new Uint8Array(N * N * HM); waterCells = new Set(); oceanCells = new Set(); riverCells = new Set(); treeList = []; MAPPATHS = []; chests = []; labels = []; caveSpots = []; caveGems = []; BLD.length = 0; used = new Uint8Array(N * N); }
 function column(i, j, h, top = B.GRASS) { for (let k = 0; k < HM; k++) put(i, k, j, k < h - 4 ? B.GRAU : k < h - 1 ? B.DIRT : k === h - 1 ? top : 0); }
 function fillBox(i0, k0, j0, i1, k1, j1, t) { for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) put(i, k, j, t); }
 function flatten(i0, j0, i1, j1, b, top = B.GRASS) { for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (i >= 0 && j >= 0 && i < N && j < N) column(i, j, b, top); }
@@ -1561,7 +1561,7 @@ const STYLES = {
 };
 function house(i0, j0, w, d, style, door, opts = {}) {
   const S = STYLES[style], b = opts.base ?? topAt(i0 + (w >> 1), j0 + (d >> 1));
-  BLD.push({t: 'house', i0, j0, w, d, b, door, floors: opts.floors ?? 2});
+  BLD.push({t: 'house', i0, j0, w, d, b, door, floors: opts.floors ?? 2, roof: S.roof});
   flatten(i0 - 1, j0 - 1, i0 + w, j0 + d, b);
   const floors = opts.floors ?? 2, H = floors * 4;
   for (let i = i0; i < i0 + w; i++) for (let j = j0; j < j0 + d; j++) put(i, b - 1, j, B.PLANKS);
@@ -2683,46 +2683,125 @@ function openChest(c, byPlayer) {
   burst(x, y + .5, z, 0xffd23f, 14, 3, .7);
   if (byPlayer) { SFX.coin(); dropPickup(x, y, z, 'wpn', (Math.random() * 5 | 0) + 10 * rollRar(1)); if (G && G.mode === 'br' && !G.jet && Math.random() < .35) dropPickup(x, y, z - .4, 'jet'); dropPickup(x + .3, y, z, pick(['ammo', 'hp', 'shield', 'blk', 'sItem', 'dItem'])); if (Math.random() < .5) dropPickup(x, y, z + .3, pick(['sItem', 'dItem'])); dropPickup(x - .3, y, z, 'coin', 3); }
 }
-const miniBase = document.createElement('canvas');
-function drawMiniBase() {   // Kartenbild mit Hangschatten, Gebäudeschatten und Wassertiefe
-  miniBase.width = miniBase.height = N; const g = miniBase.getContext('2d'), id = g.createImageData(N, N), d = id.data, NN = N * N;
-  const H = new Int16Array(NN), T = new Uint8Array(NN), W = new Uint8Array(NN), dist = new Uint8Array(NN).fill(255), q = [];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const c = j * N + i, h = topAt(i, j); H[c] = h; T[c] = h > 0 ? get(i, h - 1, j) : 0; if (waterCells.has(c) && h < WL + .5) W[c] = 1; else { dist[c] = 0; q.push(c); } }
-  for (let h = 0; h < q.length; h++) { const c = q[h], dv = dist[c]; if (dv >= 24) continue; const i = c % N, j = (c / N) | 0; for (const n of [i > 0 ? c - 1 : -1, i < N - 1 ? c + 1 : -1, j > 0 ? c - N : -1, j < N - 1 ? c + N : -1]) if (n >= 0 && dist[n] > dv + 1) { dist[n] = dv + 1; q.push(n); } }
+const miniBase = document.createElement('canvas'), miniSmall = document.createElement('canvas');
+function drawMiniBase() {   // Karte: Gelände (Pixel) + Straßen, Gebäude, Bäume, Wellen als Vektorgrafik
+  const NN = N * N, base = document.createElement('canvas'), FX = MAP_ID === 'frost'; base.width = base.height = N;
+  const g = base.getContext('2d'), id = g.createImageData(N, N), d = id.data;
+  const H = new Int16Array(NN), T = new Uint8Array(NN), W = new Uint8Array(NN), dist = new Uint8Array(NN).fill(255), q = [], BM = new Uint8Array(NN);
+  if (FX) for (const b of BLD) for (let j = b.j0 - 1; j <= b.j0 + b.d; j++) for (let i = b.i0 - 1; i <= b.i0 + b.w; i++) if (i >= 0 && j >= 0 && i < N && j < N) BM[j * N + i] = 1;
+  const TREE = new Set([B.LEAVES, B.SPRUCE, B.LOG]);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const c = j * N + i; let h = topAt(i, j), t = h > 0 ? get(i, h - 1, j) : 0;
+    if (FX && TREE.has(t)) { while (h > 1 && TREE.has(get(i, h - 1, j))) h--; t = get(i, h - 1, j); if (!t || TREE.has(t)) t = B.GRASS; }
+    if (BM[c]) { const bb = BLD.find(b => i >= b.i0 - 1 && i <= b.i0 + b.w && j >= b.j0 - 1 && j <= b.j0 + b.d); if (bb) { h = bb.b; t = get(i, bb.b - 1, j) || B.PAVER; if (t === B.PLANKS || t === B.TILE || t === B.CARPET) t = B.SIDEWALK; } }
+    H[c] = h; T[c] = t; if (waterCells.has(c) && h < WL + .5) W[c] = 1; else { dist[c] = 0; q.push(c); }
+  }
+  for (let h = 0; h < q.length; h++) { const c = q[h], dv = dist[c]; if (dv >= 40) continue; const i = c % N, j = (c / N) | 0; for (const n of [i > 0 ? c - 1 : -1, i < N - 1 ? c + 1 : -1, j > 0 ? c - N : -1, j < N - 1 ? c + N : -1]) if (n >= 0 && dist[n] > dv + 1) { dist[n] = dv + 1; q.push(n); } }
   const Hs = new Float32Array(NN); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let a = 0, m = 0; for (let b = -2; b <= 2; b++) for (let e = -2; e <= 2; e++) { const ii = i + e, jj = j + b; if (ii >= 0 && jj >= 0 && ii < N && jj < N) { a += W[jj * N + ii] ? WL : H[jj * N + ii]; m++; } } Hs[j * N + i] = a / m; }
   const rgb = {}, col = t => rgb[t] || (rgb[t] = (() => { const c = new THREE.Color(MAPCOL[t] || '#5aa842'); return [c.r * 255, c.g * 255, c.b * 255]; })());
-  const deep = [19, 78, 140], shal = [64, 190, 205], hsh = (i, j) => (((i * 73856093) ^ (j * 19349663)) >>> 0) % 1000 / 1000;
+  const deep = [22, 84, 150], shal = [70, 196, 210], hsh = (i, j) => (((i * 73856093) ^ (j * 19349663)) >>> 0) % 1000 / 1000;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const c = j * N + i, o = c * 4, n = hsh(i, j); let r, gg, bb;
     if (W[c]) {
-      const dd = dist[c], t = Math.min(1, Math.pow((dd - 1) / 20, .8)), wv = .985 + .03 * Math.sin(i * .21 + j * .13) * Math.sin(j * .17 - i * .07);
+      const dd = dist[c], t = Math.min(1, Math.pow((dd - 1) / 26, .75)), wv = .985 + .03 * Math.sin(i * .21 + j * .13) * Math.sin(j * .17 - i * .07);
       r = (shal[0] + (deep[0] - shal[0]) * t) * wv; gg = (shal[1] + (deep[1] - shal[1]) * t) * wv; bb = (shal[2] + (deep[2] - shal[2]) * t) * wv;
-      if (dd <= 1) { r = r * .55 + 240 * .45; gg = gg * .55 + 245 * .45; bb = bb * .55 + 245 * .45; }
+      const band = FX ? Math.max(0, Math.cos(dd * 1.35)) ** 6 * Math.exp(-dd / 7) * .5 : 0;   // Wellenlinien parallel zur Küste
+      if (oceanCells.has(c)) { r += (255 - r) * band; gg += (255 - gg) * band; bb += (255 - bb) * band; }
+      if (dd <= 1) { r = r * .5 + 245 * .5; gg = gg * .5 + 248 * .5; bb = bb * .5 + 248 * .5; }
     } else {
       const h = H[c], [cr, cg, cb] = col(T[c]);
-      const nw = i > 0 && j > 0 ? H[c - N - 1] : h, se = i < N - 1 && j < N - 1 ? H[c + N + 1] : h;
       const gx = (i < N - 1 ? Hs[c + 1] : Hs[c]) - (i > 0 ? Hs[c - 1] : Hs[c]), gz = (j < N - 1 ? Hs[c + N] : Hs[c]) - (j > 0 ? Hs[c - N] : Hs[c]);
-      let f = 1 + Math.max(-.45, Math.min(.45, -(gx + gz) * .16)) + Math.max(-2, Math.min(2, h - nw)) * .03 - Math.max(-2, Math.min(2, h - se)) * .015;
+      let f = 1 + Math.max(-.45, Math.min(.45, -(gx + gz) * .16));
       f *= .88 + Math.min(1, h / 50) * .26;
-      for (let k = 1; k <= 10; k++) { const ii = i - k, jj = j - k; if (ii < 0 || jj < 0) break; if (H[jj * N + ii] > h + k * 1.15 + .5) { f *= .68; break; } }
-      if (dist[c] === 0 && W[c + 1] | W[c - 1] | W[c + N] | W[c - N]) f *= .92;
+      if (!BM[c]) for (let k = 1; k <= 10; k++) { const ii = i - k, jj = j - k; if (ii < 0 || jj < 0) break; const cc = jj * N + ii; if (!BM[cc] && H[cc] > h + k * 1.15 + .5) { f *= .7; break; } }
       f *= .95 + n * .1;
       r = cr * f; gg = cg * f; bb = cb * f;
     }
     d[o] = r; d[o + 1] = gg; d[o + 2] = bb; d[o + 3] = 255;
   }
+  if (FX) { const NAT = new Set([B.SNOW, B.GRAU, B.GRASS, B.DIRT, B.STONE, B.QUARRY, B.WHITE]), cp = new Uint8ClampedArray(d);
+    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const c = j * N + i; if (W[c] || BM[c] || !NAT.has(T[c])) continue; let r = 0, gg = 0, bb = 0, n = 0;
+      for (let b = -1; b <= 1; b++) for (let e = -1; e <= 1; e++) { const cc = c + b * N + e; if (W[cc] || !NAT.has(T[cc])) continue; r += cp[cc * 4]; gg += cp[cc * 4 + 1]; bb += cp[cc * 4 + 2]; n++; }
+      d[c * 4] = r / n; d[c * 4 + 1] = gg / n; d[c * 4 + 2] = bb / n; } }
   g.putImageData(id, 0, 0);
+  // ---- hochauflösende Karte ----
+  const M = Math.min(1400, Math.max(900, N * 3)), sc = M / N; miniBase.width = miniBase.height = M;
+  const m = miniBase.getContext('2d'); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high'; m.drawImage(base, 0, 0, M, M);
+  const rng = seededRng(N * 7 + 3), P = v => v * sc;
+  if (!FX) { miniSmall.width = miniSmall.height = 256; const s0 = miniSmall.getContext('2d'); s0.imageSmoothingEnabled = true; s0.drawImage(miniBase, 0, 0, 256, 256); return; }
+  // Wellen im offenen Meer
+  m.lineCap = 'round'; m.lineWidth = Math.max(1, sc * .45);
+  for (let n = 0; n < NN / 260; n++) { const x = rng() * N, z = rng() * N, c = (z | 0) * N + (x | 0); if (!W[c] || dist[c] < 6 || !oceanCells.has(c)) continue;
+    m.strokeStyle = `rgba(255,255,255,${.12 + rng() * .14})`; const L = P(1.4 + rng() * 1.8); m.beginPath(); m.moveTo(P(x) - L, P(z)); m.quadraticCurveTo(P(x) - L / 2, P(z) - L * .45, P(x), P(z)); m.quadraticCurveTo(P(x) + L / 2, P(z) + L * .45, P(x) + L, P(z)); m.stroke(); }
+  // Straßen und Bahn als glatte Linien
+  const runs = (mp, fn) => { let cur = []; mp.S.forEach((p, k) => { if (mp.on[k] && k % 2 === 0) cur.push(p); else if (!mp.on[k]) { if (cur.length > 1) fn(cur); cur = []; } }); if (cur.length > 1) fn(cur); };
+  const line = (pts, w, s, dash) => { m.strokeStyle = s; m.lineWidth = w; m.setLineDash(dash || []); m.beginPath(); pts.forEach(([x, z], k) => k ? m.lineTo(P(x), P(z)) : m.moveTo(P(x), P(z))); m.stroke(); };
+  m.lineJoin = 'round';
+  for (const mp of MAPPATHS) if (mp.on) runs(mp, pts => { if (mp.kind === 2) { line(pts, P(mp.half * 2 + .6), '#8a7a66'); line(pts, P(1.1), '#5b4636', [P(.35), P(.55)]); line(pts, P(.35), '#2a2f38'); } else { line(pts, P(mp.half * 2 + 1.1), '#3c3f44'); line(pts, P(mp.half * 2), '#5d6066'); } });
+  for (const mp of MAPPATHS) if (mp.on && mp.kind !== 2) runs(mp, pts => line(pts, Math.max(1, P(.22)), 'rgba(255,240,200,.75)', [P(1.6), P(1.6)]));
+  m.setLineDash([]);
+  // Gebäude: Schatten, dann Dächer
+  const roofCol = {[B.ROOFR]: '#b4513a', [B.ROOFS]: '#4c535e', [B.SLATE]: '#4c535e'};
+  const shade = (hex, f) => { const c = new THREE.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); };
+  for (const b of BLD) { const hgt = b.floors * 4 + (b.t === 'house' ? 3 : 0), o = Math.min(P(14), P(hgt * .42)), x = P(b.i0 - (b.t === 'house' ? .5 : 0)), z = P(b.j0 - (b.t === 'house' ? .5 : 0)), w = P(b.w + (b.t === 'house' ? 1 : 0)), dd = P(b.d + (b.t === 'house' ? 1 : 0));
+    m.fillStyle = 'rgba(15,25,30,.32)'; m.beginPath(); m.moveTo(x + w, z); m.lineTo(x + w + o, z + o); m.lineTo(x + w + o, z + dd + o); m.lineTo(x + o, z + dd + o); m.lineTo(x, z + dd); m.lineTo(x + w, z + dd); m.closePath(); m.fill(); }
+  const BL = BLD.slice().sort((a, b) => (a.j0 + a.d) - (b.j0 + b.d));
+  for (const b of BL) {
+    if (b.t !== 'house') {   // Fassade
+      const hgt = b.floors * 4, lift = Math.min(P(7), P(hgt * .15)), x = P(b.i0), z = P(b.j0), w = P(b.w), dd = P(b.d);
+      let wv = B.CONCRETE; for (let i = b.i0 + 1; i < b.i0 + b.w - 1; i++) { const v = get(i, b.b + 5, b.j0 + b.d - 1); if (v && v !== B.GLASS) { wv = v; break; } if (v === B.GLASS) wv = B.GLASS; }
+      const fc = '#' + new THREE.Color(wv === B.GLASS ? '#7fa9c9' : MAPCOL[wv] || '#9aa8b4').getHexString();
+      const fg = m.createLinearGradient(0, z + dd - lift, 0, z + dd); fg.addColorStop(0, shade(fc, .95)); fg.addColorStop(1, shade(fc, .62)); m.fillStyle = fg; m.fillRect(x, z + dd - lift, w, lift);
+      m.strokeStyle = 'rgba(20,30,45,.45)'; m.lineWidth = Math.max(.6, sc * .18); const fl = Math.min(b.floors, 14);
+      for (let k = 1; k < fl; k++) { const yy = z + dd - lift * k / fl; m.beginPath(); m.moveTo(x, yy); m.lineTo(x + w, yy); m.stroke(); }
+      m.fillStyle = 'rgba(190,225,255,.35)'; for (let k = 0; k < fl; k++) for (let c = 1; c < b.w - 1; c += 2) m.fillRect(x + P(c), z + dd - lift * (k + .8) / fl, P(1), lift / fl * .45);
+      b._lift = lift;
+    }
+    if (b.t === 'house') {
+      const rc = roofCol[b.roof] || '#a8573f', x = P(b.i0 - .5), z = P(b.j0 - .5), w = P(b.w + 1), dd = P(b.d + 1), along = b.w >= b.d;
+      if (along) { m.fillStyle = shade(rc, 1.18); m.fillRect(x, z, w, dd / 2); m.fillStyle = shade(rc, .78); m.fillRect(x, z + dd / 2, w, dd / 2); }
+      else { m.fillStyle = shade(rc, 1.18); m.fillRect(x, z, w / 2, dd); m.fillStyle = shade(rc, .78); m.fillRect(x + w / 2, z, w / 2, dd); }
+      m.strokeStyle = shade(rc, .55); m.lineWidth = Math.max(1, sc * .25); for (let k = 1; k < (along ? b.d : b.w) + 1; k++) { m.beginPath(); if (along) { m.moveTo(x, z + P(k)); m.lineTo(x + w, z + P(k)); } else { m.moveTo(x + P(k), z); m.lineTo(x + P(k), z + dd); } m.globalAlpha = .25; m.stroke(); m.globalAlpha = 1; }
+      m.strokeStyle = shade(rc, 1.4); m.lineWidth = Math.max(1, sc * .4); m.beginPath(); if (along) { m.moveTo(x + P(.3), z + dd / 2); m.lineTo(x + w - P(.3), z + dd / 2); } else { m.moveTo(x + w / 2, z + P(.3)); m.lineTo(x + w / 2, z + dd - P(.3)); } m.stroke();
+      m.strokeStyle = 'rgba(0,0,0,.45)'; m.lineWidth = Math.max(1, sc * .3); m.strokeRect(x, z, w, dd);
+    } else {
+      const x = P(b.i0), z = P(b.j0) - (b._lift || 0), w = P(b.w), dd = P(b.d) + 0 * (b._lift || 0) - 0, rb = b.b + b.floors * 4, tv = get(b.i0 + (b.w >> 1), rb - 1, b.j0 + (b.d >> 1)) || B.CONCRETE, edge = get(b.i0, rb, b.j0) || get(b.i0, rb - 1, b.j0) || B.CONCRETE;
+      const rc = '#' + new THREE.Color(MAPCOL[tv] || '#b9b6ae').getHexString(), ec = '#' + new THREE.Color(MAPCOL[edge] || '#8f8c85').getHexString();
+      const gr = m.createLinearGradient(x, z, x + w, z + dd); gr.addColorStop(0, shade(rc, 1.12)); gr.addColorStop(1, shade(rc, .86)); m.fillStyle = gr; m.fillRect(x, z, w, dd);
+      m.strokeStyle = shade(ec, .9); m.lineWidth = P(.9); m.strokeRect(x + P(.45), z + P(.45), w - P(.9), dd - P(.9));
+      m.strokeStyle = 'rgba(0,0,0,.5)'; m.lineWidth = Math.max(1, sc * .3); m.strokeRect(x, z, w, dd);
+      if (tv === B.DARK || get(b.i0 + (b.w >> 1), rb - 1, b.j0 + (b.d >> 1) - 4) === B.WHITE) { const cx = x + w / 2, cz = z + dd / 2; m.fillStyle = '#2a2f38'; m.fillRect(x + P(2), z + P(2), w - P(4), dd - P(4)); m.strokeStyle = '#f4f4f4'; m.lineWidth = P(.6); m.beginPath(); m.arc(cx, cz, P(4.1), 0, 7); m.stroke(); m.font = `900 ${P(4.5)}px Rubik,sans-serif`; m.fillStyle = '#f4f4f4'; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillText('H', cx, cz + P(.2)); }
+      else { const r = seededRng(b.i0 * 31 + b.j0); for (let n = 0; n < 3; n++) { const ax = x + P(2 + r() * (b.w - 5)), az = z + P(2 + r() * (b.d - 5)); m.fillStyle = 'rgba(0,0,0,.25)'; m.fillRect(ax + P(.5), az + P(.5), P(2), P(1.4)); m.fillStyle = '#9aa4ae'; m.fillRect(ax, az, P(2), P(1.4)); } }
+    }
+  }
+  // Bäume als Baumkronen
+  const TR = treeList.slice().sort((a, b) => a.z - b.z);
+  for (const t of TR) { const r = P((t.spruce ? 1.5 : 2.1) * (t.s || 1)); m.fillStyle = 'rgba(10,30,10,.3)'; m.beginPath(); m.arc(P(t.x) + r * .45, P(t.z) + r * .45, r, 0, 7); m.fill(); }
+  for (const t of TR) {
+    const r = P((t.spruce ? 1.5 : 2.1) * (t.s || 1)), x = P(t.x), z = P(t.z), gr = m.createRadialGradient(x - r * .35, z - r * .35, r * .1, x, z, r);
+    if (t.snow) { gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, '#cfe0d8'); gr.addColorStop(1, '#2f5a45'); }
+    else if (t.spruce) { gr.addColorStop(0, '#4f9a6c'); gr.addColorStop(1, '#173d29'); }
+    else { gr.addColorStop(0, '#8fd460'); gr.addColorStop(.6, '#4e9a35'); gr.addColorStop(1, '#2a5e22'); }
+    m.fillStyle = gr; m.beginPath();
+    if (t.spruce) { for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, rr = k % 2 ? r * .62 : r; m.lineTo(x + Math.cos(a) * rr, z + Math.sin(a) * rr); } m.closePath(); }
+    else { for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, rr = r * (.75 + ((k * 37 + (t.x | 0)) % 5) * .06); m.moveTo(x + Math.cos(a) * rr * .45 + rr * .55, z + Math.sin(a) * rr * .45); m.arc(x + Math.cos(a) * rr * .45, z + Math.sin(a) * rr * .45, rr * .55, 0, 7); } m.arc(x, z, r * .7, 0, 7); }
+    m.fill();
+  }
+  miniSmall.width = miniSmall.height = 256; const s2 = miniSmall.getContext('2d'); s2.imageSmoothingEnabled = true; s2.imageSmoothingQuality = 'high'; s2.drawImage(miniBase, 0, 0, 256, 256);
 }
 let miniT = 0;
 function drawMini(c = $('mini')) {
   const g = c.getContext('2d'), s = c.width / N, q = c.width / 256;
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(miniBase, 0, 0, c.width, c.height);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c.width <= 300 && miniSmall.width ? miniSmall : miniBase, 0, 0, c.width, c.height);
   g.font = `700 ${Math.round(19 * q * Math.min(1, 160 / N))}px Rubik,sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000b'; g.fillStyle = '#fff';
-  for (let [n, x, z] of labels) { n = tr(n); const hw = g.measureText(n).width / 2 + 3, lx = clamp(x * s, hw, c.width - hw); g.strokeText(n, lx, z * s); g.fillText(n, lx, z * s); }
+  { const fh = Math.round(19 * q * Math.min(1, 160 / N)), placed = [];
+    for (let [n, x, z] of labels) { n = tr(n); const hw = g.measureText(n).width / 2 + 3, lx = clamp(x * s, hw, c.width - hw); let ly = z * s;
+      for (const off of [0, -1, 1, -2, 2, -3, 3]) { const yy = z * s + off * fh * .95; if (!placed.some(r => Math.abs(r[0] - lx) < r[2] + hw && Math.abs(r[1] - yy) < fh * .9)) { ly = yy; break; } }
+      placed.push([lx, ly, hw]); g.strokeText(n, lx, ly); g.fillText(n, lx, ly); } }
   g.strokeStyle = '#ff8080'; g.lineWidth = 3 * q; g.beginPath(); g.arc(Z.cx * s, Z.cz * s, Z.r * s, 0, 7); g.stroke();
   if (Z.st !== 'end' && Z.nr != null) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([5, 5]); g.beginPath(); g.arc(Z.ncx * s, Z.ncz * s, Z.nr * s, 0, 7); g.stroke(); g.setLineDash([]); }
   if (P.phase === 'heli') { g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(G.path.sx * s, G.path.sz * s); g.lineTo(G.path.ex * s, G.path.ez * s); g.stroke(); g.setLineDash([]); }
-  for (const c of CARS) if (c.alive) { g.save(); g.translate(c.x * s, c.z * s); g.rotate(-c.yaw); g.fillStyle = c.drv ? '#ffd23f' : '#ffffff'; g.strokeStyle = '#000'; g.lineWidth = 1.5 * q; g.fillRect(-3 * q, -5 * q, 6 * q, 10 * q); g.strokeRect(-3 * q, -5 * q, 6 * q, 10 * q); g.restore(); }
+  for (const c of CARS) if (c.alive) { const cw = Math.max(3 * q, 2.2 * s), cl = Math.max(5 * q, 4.2 * s); g.save(); g.translate(c.x * s, c.z * s); g.rotate(-c.yaw); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-cw / 2 + q, -cl / 2 + q, cw, cl); g.fillStyle = c.drv ? '#ffd23f' : '#e8edf2'; g.strokeStyle = '#1b2430'; g.lineWidth = Math.max(1, q * .8); g.fillRect(-cw / 2, -cl / 2, cw, cl); g.strokeRect(-cw / 2, -cl / 2, cw, cl); g.fillStyle = '#4a6f8f'; g.fillRect(-cw / 2 + cw * .15, -cl / 2 + cl * .2, cw * .7, cl * .22); g.restore(); }
   g.textBaseline = 'middle';
   for (const e of G.squad) if (e.alive && e.phase !== 'heli') {
     g.fillStyle = '#3ddc57'; g.strokeStyle = '#000'; g.lineWidth = 2 * q; g.beginPath(); g.arc(e.x * s, e.z * s, 7 * q, 0, 7); g.fill(); g.stroke();
@@ -5328,7 +5407,15 @@ function genFrostmere() {
     [[.86, .235], [.80, .30], [.72, .37], [.64, .45], [.565, .53]],
     [[.47, .565], [.40, .535], [.31, .52], [.22, .50], [.04, .47]],
     [[.53, .61], [.555, .70], [.53, .80], [.51, .88], [.50, 1.0]],
-  ].map(r => r.map(([x, y]) => [x * N, y * N]));
+  ].map(r => r.map(([x, y]) => [x * N, y * N])).map((r, q) => {   // natürlich geschwungen
+    const S = splinePts(r, 1), L = S.length, out = [], ph = q * 1.7 + 0.6;
+    for (let k = 0; k < L; k += 5) {
+      const a = S[Math.min(L - 1, k + 2)], b = S[Math.max(0, k - 2)], tl = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, nx = -(a[1] - b[1]) / tl, nz = (a[0] - b[0]) / tl;
+      const tp = sstep(0, 28, k) * sstep(0, 28, L - 1 - k), o = tp * (7.5 * Math.sin(k / 46 * 6.283 + ph) + 3 * Math.sin(k / 17 * 6.283 + ph * 2.3));
+      out.push([S[k][0] + nx * o, S[k][1] + nz * o]);
+    }
+    out.push(S[L - 1]); return out;
+  });
   for (const rv of RIVERS) for (const [x, z] of splinePts(rv, .5)) {
     for (let j = Math.floor(z - 14); j <= z + 14; j++) for (let i = Math.floor(x - 14); i <= x + 14; i++) { if (i < 0 || j < 0 || i >= N || j >= N) continue; const d = Math.hypot(i + .5 - x, j + .5 - z), c = j * N + i; if (d < RD[c]) RD[c] = d; }
   }
@@ -5431,6 +5518,7 @@ function genFrostmere() {
       }
       pathKind[c] = kind; used[c] = 1;
     }
+    MAPPATHS.push({S, half, kind});
     return S;
   }
   // ---------------- Bausteine ----------------
@@ -5923,6 +6011,7 @@ function genFrostmere() {
     if (ok) tree(i, j, SN[c] > .5 || topAt(i, j) > 18 ? true : Math.random() < .25);
   }
   for (let n = 0, tries = 0; n < 75 && tries < 9000; tries++) { const i = 10 + (Math.random() * (N - 20) | 0), j = 10 + (Math.random() * (N - 20) | 0), c = j * N + i; if (used[c] || waterCells.has(c) || E[c] > .84) continue; const t = topAt(i, j); if (get(i, t, j)) continue; chests.push({i, j, k: t}); n++; }
+  for (const mp of MAPPATHS) mp.on = mp.S.map(([x, z]) => { const i = Math.floor(x), j = Math.floor(z); return i >= 0 && j >= 0 && i < N && j < N && pathKind[j * N + i] === mp.kind; });
   FM = {E, SN, MT, T, POI, RIVERS, LK};
 }
 
