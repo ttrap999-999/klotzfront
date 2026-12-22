@@ -1528,8 +1528,9 @@ const solidAt = (i, k, j) => get(i, k, j) !== 0;
 const CS = 16; const chunks = new Map(); const dirtyCh = new Set();
 function markDirty(i, j) {
   const ci = i >> 4, cj = j >> 4; dirtyCh.add(ci + ',' + cj);
-  if ((i & 15) === 0) dirtyCh.add((ci - 1) + ',' + cj); if ((i & 15) === 15) dirtyCh.add((ci + 1) + ',' + cj);
-  if ((j & 15) === 0) dirtyCh.add(ci + ',' + (cj - 1)); if ((j & 15) === 15) dirtyCh.add(ci + ',' + (cj + 1));
+  if ((i & 15) <= 1) dirtyCh.add((ci - 1) + ',' + cj); if ((i & 15) >= 14) dirtyCh.add((ci + 1) + ',' + cj);
+  if ((j & 15) <= 1) dirtyCh.add(ci + ',' + (cj - 1)); if ((j & 15) >= 14) dirtyCh.add(ci + ',' + (cj + 1));
+  if (((i & 15) <= 1 || (i & 15) >= 14) && ((j & 15) <= 1 || (j & 15) >= 14)) dirtyCh.add((ci + ((i & 15) <= 1 ? -1 : 1)) + ',' + (cj + ((j & 15) <= 1 ? -1 : 1)));
 }
 const FACES = (() => {
   const raw = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]],
@@ -1548,15 +1549,53 @@ const occl = (i, k, j) => { const t = get(i, k, j); return t !== 0 && t !== B.GL
 const hash3 = (i, k, j) => { let h = (i * 374761393 + k * 668265263 + j * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const opMat = new THREE.MeshLambertMaterial({map: atlas, vertexColors: true});
 const glMat = new THREE.MeshLambertMaterial({map: atlas, vertexColors: true, transparent: true, depthWrite: false});
+/* ---------- Glatte Landschaft: natürlicher Boden als geschwungene Oberfläche statt Würfel-Treppen ---------- */
+const SMOOTH = true;
+const NATB = new Uint8Array(256), TERMB = new Uint8Array(256);
+[B.GRASS, B.DIRT, B.GRAU, B.SAND, B.GRAVEL, B.SNOW, B.FIELD, B.QUARRY].forEach(t => NATB[t] = 1); [B.GRASS, B.FIELD, B.SNOW].forEach(t => TERMB[t] = 1);
+let GH = null, GF = null;   // Bodenhöhe je Säule · 0 = Bauwerk, 1 = glatter Boden, 2 = Boden mit etwas darauf
+function colCalc(i, j) { const c = j * N + i, b = c * HM; let k = 0; while (k < HM) { const t = vox[b + k]; if (!NATB[t]) break; k++; if (TERMB[t] && (k >= HM || vox[b + k] !== B.SNOW)) break; } GH[c] = k; GF[c] = k === 0 ? 0 : (k < HM && vox[b + k]) ? 2 : 1; }
+function cornerH(i, j, vx, vz) { const g = GH[j * N + i]; let s = 0, n = 0; for (let b = vz - 1; b <= vz; b++) for (let a = vx - 1; a <= vx; a++) { if (a < 0 || b < 0 || a >= N || b >= N) return g; const c = b * N + a; if (GF[c] !== 1) return g; const h = GH[c]; if (Math.abs(h - g) <= 1.5) { s += h; n++; } } return s / n; }
+function surfH(x, z) { if (!SMOOTH || !GH || GH.length !== N * N) return null; const i = Math.floor(x), j = Math.floor(z); if (i < 0 || j < 0 || i >= N || j >= N || GF[j * N + i] !== 1) return null;
+  const fx = x - i, fz = z - j, a = cornerH(i, j, i, j), b = cornerH(i, j, i + 1, j), c = cornerH(i, j, i, j + 1), d = cornerH(i, j, i + 1, j + 1); return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; }
+function visFeet(x, z, feet) {   // sichtbare Fußhöhe: auf glattem Boden der Oberfläche folgen
+  if (Math.abs(feet - Math.round(feet)) > .03) return feet; const s = surfH(x, z); if (s == null) return feet; const g = GH[Math.floor(z) * N + Math.floor(x)];
+  if (feet < g - .05 || feet - s > 1.6 || s - feet > 1) return feet; return s; }
+function visY(e) { const t = visFeet(e.x, e.z, e.feet) - e.feet; e._vo = (e._vo ?? t) + (t - (e._vo ?? t)) * .3; if (Math.abs(t - e._vo) > 1.5) e._vo = t; return e.feet + e._vo; }
+function smoothCol(i, j, O) {   // Oberfläche + Böschungen einer glatten Säule
+  const c = j * N + i, g = GH[c], tt = vox[c * HM + g - 1], tiles = BT[tt] || BT[B.DIRT], W = atlasC.width, H = atlasC.height;
+  const uvT = (tile, u, v) => { const tx = tileX(tile), ty = tileY(tile); return [(tx + .02 + u * (TS - .04)) / W, 1 - (ty + .02 + (1 - v) * (TS - .04)) / H]; };
+  const h00 = cornerH(i, j, i, j), h10 = cornerH(i, j, i + 1, j), h01 = cornerH(i, j, i, j + 1), h11 = cornerH(i, j, i + 1, j + 1);
+  { const V = [[i, h01, j + 1, 0, 1], [i + 1, h11, j + 1, 1, 1], [i + 1, h10, j, 1, 0], [i, h00, j, 0, 0]], base = O.p.length / 3;
+    const dx = (h10 + h11 - h00 - h01) / 2, dz = (h01 + h11 - h00 - h10) / 2, L = Math.hypot(dx, 1, dz);
+    for (const [x, y, z, u, v] of V) { O.p.push(x, y, z); O.n.push(-dx / L, 1 / L, -dz / L); O.u.push(...uvT(tiles[0], u, v)); const tn = .9 + hash3(x, 7, z) * .1; O.c.push(tn, tn, tn); }
+    if (Math.abs(h01 - h10) <= Math.abs(h11 - h00)) O.ix.push(base, base + 1, base + 2, base, base + 2, base + 3); else O.ix.push(base + 1, base + 2, base + 3, base + 1, base + 3, base); }
+  for (const f of FACES) { if (f.n[1]) continue;
+    const ni = i + f.n[0], nj = j + f.n[2]; if (ni < 0 || nj < 0 || ni >= N || nj >= N || GF[nj * N + ni] !== 1) continue;
+    const tAx = f.n[0] ? 2 : 0, vx = t => i + (f.n[0] > 0 ? 1 : f.n[0] < 0 ? 0 : t), vz = t => j + (f.n[2] > 0 ? 1 : f.n[2] < 0 ? 0 : t);
+    const A = [0, 1].map(t => cornerH(i, j, vx(t), vz(t))), Bh = [0, 1].map(t => cornerH(ni, nj, vx(t), vz(t)));
+    if (A[0] - Bh[0] < .01 && A[1] - Bh[1] < .01) continue;
+    for (let k = Math.floor(Math.min(Bh[0], Bh[1])); k < Math.ceil(Math.max(A[0], A[1])); k++) {
+      const lo = [0, 1].map(t => Math.min(k + 1, Math.max(k, Bh[t]))), hi = [0, 1].map(t => Math.min(k + 1, Math.max(k, A[t], Bh[t])));
+      if (hi[0] - lo[0] < .002 && hi[1] - lo[1] < .002) continue;
+      const bt = vox[c * HM + Math.min(k, g - 1)], tile = (BT[bt] || BT[B.DIRT])[k >= g - 1 ? 1 : 1], base = O.p.length / 3;
+      for (let q = 0; q < 4; q++) { const cc = f.c[q], t = cc[tAx], y = cc[1] ? hi[t] : lo[t]; O.p.push(vx(t), y, vz(t)); O.n.push(f.n[0], 0, f.n[2]); O.u.push(...uvT(tile, f.uv[q][0], y - k)); O.c.push(.86, .86, .86); }
+      O.ix.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+}
 function buildChunk(ci, cj) {
   const key = ci + ',' + cj, old = chunks.get(key);
   if (old) { old.forEach(m => { scene.remove(m); m.geometry.dispose(); }); chunks.delete(key); }
   if (ci < 0 || cj < 0 || ci * CS >= N || cj * CS >= N) return;
   const O = {p: [], n: [], u: [], c: [], ix: []}, Gl = {p: [], n: [], u: [], c: [], ix: []};
-  for (let j = cj * CS; j < Math.min(N, cj * CS + CS); j++) for (let i = ci * CS; i < Math.min(N, ci * CS + CS); i++) for (let k = 0; k < HM; k++) {
-    const t = vox[vi(i, k, j)]; if (!t) continue;
+  if (SMOOTH) { if (!GH || GH.length !== N * N) { GH = new Int16Array(N * N); GF = new Uint8Array(N * N); }
+    for (let j = Math.max(0, cj * CS - 2); j < Math.min(N, cj * CS + CS + 2); j++) for (let i = Math.max(0, ci * CS - 2); i < Math.min(N, ci * CS + CS + 2); i++) colCalc(i, j); }
+  for (let j = cj * CS; j < Math.min(N, cj * CS + CS); j++) for (let i = ci * CS; i < Math.min(N, ci * CS + CS); i++) { const sc = SMOOTH && GF[j * N + i] === 1, sg = sc ? GH[j * N + i] : 0; if (sc) smoothCol(i, j, O); for (let k = 0; k < HM; k++) {
+    const t = vox[vi(i, k, j)]; if (!t) continue; const run = sc && k < sg;
     const gl = t === B.GLASS, A = gl ? Gl : O, tiles = BT[t] || BT[B.DIRT], tint = .9 + hash3(i, k, j) * .1, lamp = t === B.LAMP || t === B.LAMPW;
     for (const f of FACES) {
+      if (run && (f.n[1] > 0 || (!f.n[1] && (() => { const a = i + f.n[0], b = j + f.n[2]; return a >= 0 && b >= 0 && a < N && b < N && GF[b * N + a] === 1; })()))) continue;
       const ni = i + f.n[0], nk = k + f.n[1], nj = j + f.n[2], nt = get(ni, nk, nj);
       if (gl ? nt !== 0 : (nt !== 0 && nt !== B.GLASS)) continue;
       const tile = tiles[f.slot], tx = tileX(tile), ty = tileY(tile);
@@ -1579,7 +1618,7 @@ function buildChunk(ci, cj) {
       if (ao[0] + ao[2] < ao[1] + ao[3]) A.ix.push(base + 1, base + 2, base + 3, base + 1, base + 3, base);
       else A.ix.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
-  }
+  } }
   const meshes = [];
   for (const [A, mat, gl] of [[O, opMat, false], [Gl, glMat, true]]) {
     if (!A.ix.length) continue;
@@ -2847,7 +2886,7 @@ function updSoldier(e, dt) {
     const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz); let mode = 'idle';
     if (d > .6) { navMove(e, dx / d, dz / d, 3.2, dt); e.g.rotation.y = Math.atan2(-dx, -dz); mode = 'walk'; }
     if (e.feet < PRE.k - 4) { { const q = preSpot(); e.x = q.x; e.z = q.z; e.feet = preFeet(q.x, q.z) + .1; } e.vy = 0; }
-    e.g.position.set(e.x, e.feet, e.z); e.anim += dt * 8; poseHuman(e, mode, e.anim); return;
+    e.g.position.set(e.x, visY(e), e.z); e.anim += dt * 8; poseHuman(e, mode, e.anim); return;
   }
   if (e.phase === 'heli') {
     const hk = G.path.t / G.path.dur, hp0 = heliPos(), sea0 = isOcean(hp0.x, hp0.z);
@@ -2867,7 +2906,7 @@ function updSoldier(e, dt) {
     e.feet -= (high ? (d > 12 ? 12 : 20) : 4.4) * dt;
     const chuteOn = !high; e.chute.visible = chuteOn;
     poseHuman(e, chuteOn ? 'chute' : 'fall', performance.now() / 1000);
-    e.g.position.set(e.x, e.feet, e.z); e.g.rotation.y = Math.atan2(-dx, -dz);
+    e.g.position.set(e.x, visY(e), e.z); e.g.rotation.y = Math.atan2(-dx, -dz);
     e.chute.position.copy(e.g.position); e.chute.rotation.y = e.g.rotation.y; animChute(e.chute, dt);
     if (isOcean(e.x, e.z) && e.feet <= WL && !e.splashed) { e.splashed = true; splash(e.x, e.z, .5); }
     if (e.feet <= g) { e.feet = g; e.phase = 'ground'; e.onGround = true; scene.remove(e.chute); e.chute = null; poseHuman(e, 'idle', 0); e.think = rnd(.1, .6); e.tx = e.x; e.tz = e.z; }
@@ -4290,7 +4329,7 @@ function update(dt) {
   if (G.useK) { if (P.running || P.phase !== 'ground') { G.useK = null; } else if ((G.useT -= dt) <= 0) { const k = G.useK; G.useK = null; G.items[k]--;
     if (k === 's') { G.shield = Math.min(100, G.shield + 50); showMsg('+50 SCHILD'); SFX.shieldUp(); burst(P.x, P.feet + 1, P.z, 0x58c8ff, 12, 2, .6); }
     else { G.stam = 1; G.boostT = 10; G.hp = Math.min(G.maxhp, G.hp + 15); showMsg('KONDITION VOLL – 10 S BOOST'); tone(700, .2, 'square', .05, 1.6); } } }
-  P.eyeY += (P.feet - P.eyeY) * Math.min(1, dt * 14); if (Math.abs(P.feet - P.eyeY) > 2) P.eyeY = P.feet;
+  { const vf = P.phase === 'ground' && P.onGround && !P.car ? visFeet(P.x, P.z, P.feet) : P.feet; P.eyeY += (vf - P.eyeY) * Math.min(1, dt * 14); if (Math.abs(vf - P.eyeY) > 2) P.eyeY = vf; }
 
   G.tpCam = null;
   if (third) {
@@ -4657,7 +4696,7 @@ function netTick(dt) {
     if (!r.alive) continue;
     const k = Math.min(1, dt * 12), far = Math.hypot(r.nx - r.x, r.nz - r.z) > 8;
     const ox = r.x, oz = r.z; r.x = far ? r.nx : r.x + (r.nx - r.x) * k; r.z = far ? r.nz : r.z + (r.nz - r.z) * k; r.feet = far ? r.nf : r.feet + (r.nf - r.feet) * k; r.yaw = r.ny;
-    const av = r.av; av.g.visible = r.ph !== 'heli' && r.ph !== 'spec' && r.inCar == null; av.g.rotation.order = 'YXZ'; av.g.rotation.x = r.kn ? -1.35 : 0; av.g.position.set(r.x, r.feet + (r.kn ? .3 : 0), r.z); av.g.rotation.y = r.yaw;
+    const av = r.av; av.g.visible = r.ph !== 'heli' && r.ph !== 'spec' && r.inCar == null; av.g.rotation.order = 'YXZ'; av.g.rotation.x = r.kn ? -1.35 : 0; av.g.position.set(r.x, (r.ph === 'ground' || !r.ph ? visY(r) : r.feet) + (r.kn ? .3 : 0), r.z); av.g.rotation.y = r.yaw;
     if (r.ph === 'chute') { if (!r.chute) { r.chute = makeChute(r.ch); scene.add(r.chute); } r.chute.position.set(r.x, r.feet, r.z); r.chute.rotation.y = r.yaw; animChute(r.chute, dt); poseHuman(av, 'chute', performance.now() / 1000); }
     else { if (r.chute) { scene.remove(r.chute); r.chute = null; } const sp = Math.hypot(r.x - ox, r.z - oz) / Math.max(dt, .001); r.anim += dt * sp * (r.kn ? 1.2 : 2.4); poseHuman(av, r.ph === 'fall' ? 'fall' : sp > .4 ? 'walk' : 'idle', r.ph === 'fall' ? performance.now() / 1000 : r.anim); }
   }
@@ -4674,7 +4713,7 @@ function netApplyBots(dt) {
     if (WEAPONS[wi] && wi !== e.wi) { e.wi = wi; swapGun(e); }
     const nx = x / 10, nf = f / 10, nz = z / 10, kk = Math.min(1, dt * 10), far = Math.hypot(nx - e.x, nz - e.z) > 6;
     e.x = far ? nx : e.x + (nx - e.x) * kk; e.z = far ? nz : e.z + (nz - e.z) * kk; e.feet = far ? nf : e.feet + (nf - e.feet) * kk;
-    e.g.position.set(e.x, e.feet, e.z); e.g.rotation.y = ry / 100;
+    e.g.position.set(e.x, visY(e), e.z); e.g.rotation.y = ry / 100;
     if (mode === 0) { e.phase = 'heli'; e.g.visible = false; return; }
     e.g.visible = true;
     if (mode === 1 || mode === 2) {
