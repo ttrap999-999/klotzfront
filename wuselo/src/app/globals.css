@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --bg: #f0f5f2; --flaeche: #ffffff; --flaeche2: #dfeae5; --text: #12211d; --leise: #50645b; --linie: #c8d8d1;
+  --haupt: #ff6b2c; --auf-haupt: #1f0c00; --link: #b03c06; --akzent: #0b7355; --gefahr: #c4213a;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #0f1917; --flaeche: #182522; --flaeche2: #243632; --text: #edf5f1; --leise: #9db3ab; --linie: #2f443f;
+  --link: #ff9a6c; --akzent: #5fe0b0; --gefahr: #ff7d8a;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-flaeche: var(--flaeche); --color-flaeche2: var(--flaeche2); --color-text: var(--text);
+  --color-leise: var(--leise); --color-linie: var(--linie); --color-haupt: var(--haupt); --color-auf-haupt: var(--auf-haupt);
+  --color-link: var(--link); --color-akzent: var(--akzent); --color-gefahr: var(--gefahr);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-titel: 'Baloo 2 Variable', 'Figtree Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html, body { height: 100%; overscroll-behavior: none; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-titel); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  button, a, [role='button'] { touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .5; }
+  :focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+  input, textarea, select { font-size: 16px; } /* verhindert das Hineinzoomen auf dem iPhone */
+}
+
+@utility knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.25rem;
+  border-radius: 1rem; font-weight: 700; transition: transform .15s, background-color .2s; user-select: none;
+  &:active:not(:disabled) { transform: scale(.96); }
+}
+@utility knopf-haupt { background: var(--haupt); color: var(--auf-haupt); }
+@utility knopf-neben { background: var(--flaeche2); color: var(--text); }
+@utility knopf-gefahr { background: transparent; color: var(--gefahr); box-shadow: inset 0 0 0 2px var(--gefahr); }
+@utility feld {
+  width: 100%; min-height: 3rem; border-radius: 1rem; border: 2px solid var(--linie); background: var(--flaeche); color: var(--text);
+  padding: .6rem .9rem;
+  &::placeholder { color: var(--leise); }
+  &:focus { outline: none; border-color: var(--akzent); }
+}
+@utility rollen { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@utility ohne-leiste { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility schatten-schrift { text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+
+/* App-Rahmen: am Handy bildschirmfüllend, am Rechner eine schmale Spalte */
+.rahmen { position: fixed; inset: 0; margin: auto; max-width: 480px; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+.feed { scroll-snap-type: y mandatory; }
+.feed > article { scroll-snap-align: start; scroll-snap-stop: always; }
+
+dialog.blatt {
+  position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 480px; max-height: 85dvh; padding: 0; border: 0;
+  background: var(--flaeche); color: var(--text); border-radius: 1.75rem 1.75rem 0 0; overflow: hidden;
+}
+dialog.blatt[open] { display: flex; flex-direction: column; animation: hoch .28s cubic-bezier(.2, .9, .3, 1); }
+dialog::backdrop { background: rgb(5 12 10 / .6); animation: ein .2s; }
+
+@keyframes hoch { from { transform: translateY(100%); } }
+@keyframes ein { from { opacity: 0; } }
+@keyframes auftauchen { from { opacity: 0; transform: translateY(.75rem); } }
+@keyframes herz { 0% { transform: scale(0) rotate(var(--dreh)); opacity: 0; } 25% { transform: scale(1.25) rotate(var(--dreh)); opacity: 1; } 45% { transform: scale(1) rotate(var(--dreh)); } 100% { transform: translateY(-6rem) scale(1.1) rotate(var(--dreh)); opacity: 0; } }
+@keyframes huepf { 0%, 100% { transform: none; } 40% { transform: scale(1.35); } }
+@keyframes trippeln { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes wippen { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.anim-ein { animation: ein .25s; }
+.anim-auf { animation: auftauchen .3s cubic-bezier(.2, .9, .3, 1); }
+.anim-herz { animation: herz .9s ease-out forwards; }
+.anim-huepf { animation: huepf .35s; }
+.wusel-rennt .fuss { transform-box: fill-box; transform-origin: 50% 0; animation: trippeln .16s ease-in-out infinite alternate; }
+.wusel-rennt .fuss:nth-child(even) { animation-delay: -.16s; }
+.wusel-rennt .leib { animation: wippen .16s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
