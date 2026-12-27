@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-eng: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --color-grund: var(--grund);
+  --color-flaeche: var(--flaeche);
+  --color-tief: var(--tief);
+  --color-tinte: var(--tinte);
+  --color-leise: var(--leise);
+  --color-linie: var(--linie);
+  --color-fuchs: var(--fuchs);
+  --color-auf-fuchs: var(--auf-fuchs);
+  --color-rot: var(--rot);
+  --color-auf-rot: var(--auf-rot);
+  --color-gelb: var(--gelb);
+  --color-gruen: var(--gruen);
+}
+:root {
+  --grund: #f1f3f3; --flaeche: #ffffff; --tief: #e4e8e8; --tinte: #14191b; --leise: #4a5458; --linie: #8a9599;
+  --fuchs: #bf3f08; --auf-fuchs: #ffffff; --rot: #b0121f; --auf-rot: #ffffff; --gelb: #7a5200; --gruen: #0b6b3a;
+  color-scheme: light;
+}
+.dark {
+  --grund: #0e1213; --flaeche: #1a2022; --tief: #283033; --tinte: #f5f7f7; --leise: #b9c3c6; --linie: #6d7a7f;
+  --fuchs: #ff8b42; --auf-fuchs: #1c0d02; --rot: #ff8f92; --auf-rot: #2a0205; --gelb: #ffd166; --gruen: #6fdc9f;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { background: var(--grund); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-grund text-tinte font-sans text-base antialiased; overscroll-behavior-y: none; }
+  h1, h2 { @apply font-eng font-bold; text-wrap: balance; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  button, a, label { touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--fuchs); outline-offset: 2px; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  input[type='search']::-webkit-search-cancel-button { display: none; }
+}
+@layer components {
+  .feld { @apply min-h-12 w-full rounded-lg border border-linie bg-flaeche px-3 text-base text-tinte placeholder:text-leise; }
+  .karte { @apply rounded-xl bg-flaeche p-4; }
+  /* Regalschild: so sieht ein Lagerplatz überall in der App aus */
+  .schild { @apply inline-block rounded border-2 border-tinte px-1.5 font-eng text-base leading-tight font-semibold; }
+  .zahl { @apply font-eng font-bold tabular-nums; }
+}
+.sicher-oben { padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); }
+.sicher-unten { padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+
+/* In der App liegt das Kamerabild hinter der Oberfläche */
+.scan-nativ, .scan-nativ body { background: transparent !important; }
+.scan-nativ #root { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

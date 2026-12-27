@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lagerfuchs</string>
+    <string name="title_activity_main">Lagerfuchs</string>
+    <string name="package_name">de.lagerfuchs.app</string>
+    <string name="custom_url_scheme">de.lagerfuchs.app</string>
+</resources>
