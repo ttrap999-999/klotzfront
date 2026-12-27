@@ -1079,11 +1079,20 @@ function pick(wx,wy){                                // vorderstes Objekt unter 
  return best;
 }
 const fieldAt=(sx,sy)=>{const [wx,wy]=toW(sx,sy),[x,y]=toT(wx,wy+3),o=at(Math.floor(x),Math.floor(y));return o&&o.t==='feld'?o:null};
+const ripe=o=>!!o.c&&o.e<=N(),empty=o=>!o.c;
+// Großzügige Suche: auch Ähren über dem Feld und ein knapp danebenliegender Finger zählen
+function fieldNear(sx,sy,ok,r=0){
+ for(const h of [0,12,24]){const o=fieldAt(sx,sy+h*cam.z);if(o&&ok(o))return o}
+ for(let q=8;q<=r;q+=8)for(let a=0;a<8;a++){const o=fieldAt(sx+Math.cos(a*TAU/8)*q,sy+Math.sin(a*TAU/8)*q);if(o&&ok(o))return o}
+ return null;
+}
 const tileAt=(sx,sy)=>toT(...toW(sx,sy)).map(Math.floor);
 function along(x0,y0,x1,y1,fn){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/8));for(let i=0;i<=n;i++)if(fn(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)===false)return false}
 const strokes={
- harvest(x,y){const o=fieldAt(x,y);if(o&&o.c&&o.e<=N())return harvest(o)},
- sow(x,y){const o=fieldAt(x,y);if(o&&!o.c)return sow(o,S.crop)},
+ auto(x,y){                                          // das erste berührte Feld entscheidet: ernten oder säen
+  if(fieldNear(x,y,ripe,8))dr.k='harvest';else if(S.tut!==1&&fieldNear(x,y,empty,8)){dr.k='sow';if(!mode)startSow()}else return;return strokes[dr.k](x,y)},
+ harvest(x,y){const o=fieldNear(x,y,ripe,8);if(o)return harvest(o)},
+ sow(x,y){const o=fieldNear(x,y,empty,8);if(o)return sow(o,S.crop)},
  paint(x,y){if(!mode)return false;const [a,b]=tileAt(x,y),t=mode.t;if(!canPlace(t,a,b))return;const w=whyNot(t);if(w){toast(w,1);snd('nein');return false}build(t,a,b);snd('bau');modeBar()},
  del(x,y){const [a,b]=tileAt(x,y),o=at(a,b);if(o)removeObj(o)}
 };
@@ -1102,8 +1111,12 @@ cv.addEventListener('pointerdown',e=>{
  if(mode&&mode.k==='paint')dr.k='paint';else if(mode&&mode.k==='del')dr.k='del';
  else if(mode&&mode.k==='place'){const [a,b]=toT(wx,wy),q=B[mode.t],[a2,b2]=toT(wx,wy+q.h*.5),inn=(u,v)=>u>=mode.x-.4&&v>=mode.y-.4&&u<mode.x+q.w+.4&&v<mode.y+q.d+.4;if(inn(a,b)||inn(a2,b2)){dr.k='ghost';dr.gx=a-mode.x;dr.gy=b-mode.y}}
  else if(!(mode&&mode.k==='move')){
-  if(f&&f.c&&f.e<=N())dr.k='harvest';else if(f&&!f.c&&mode&&mode.k==='sow')dr.k='sow';
-  else{const o=pick(wx,wy);if(o&&!B[o.t].flat&&!mode)longT=setTimeout(()=>{if(dr&&dr.mv<8&&ptr.size===1){dr=null;startMove(o);snd('bau');if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}}},520)}
+  // In den Wisch-Schritten der Einführung bleibt die Karte bei einem Finger immer stehen
+  const o=pick(wx,wy),free=!o||B[o.t].flat||o.t==='feld'||B[o.t].k==='deko',lock=S.tut===1||S.tut===2;
+  if(f&&ripe(f))dr.k='harvest';else if(f&&empty(f)&&S.tut!==1)dr.k='sow';
+  else if(free&&(fieldNear(x,y,ripe,24)||fieldNear(x,y,empty,mode?24:10)))dr.k='auto';
+  else if(lock){dr.k='auto';dr.lock=1}
+  else{if(o&&!B[o.t].flat&&!mode)longT=setTimeout(()=>{if(dr&&dr.mv<8&&ptr.size===1){dr=null;startMove(o);snd('bau');if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}}},520)}
  }
 });
 const pinch=()=>{const [a,b]=[...ptr.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
@@ -1112,7 +1125,7 @@ cv.addEventListener('pointermove',e=>{
  if(ptr.size>=2){if(!pin)pin=pinch();const q=pinch();cam.x-=(q.x-pin.x)/cam.z;cam.y-=(q.y-pin.y)/cam.z;zoomAt(q.x,q.y,q.d/pin.d);pin=q;return}
  if(!dr||dr.id!==e.pointerId)return;const x=e.clientX,y=e.clientY,dx=x-dr.x,dy=y-dr.y;dr.mv=Math.max(dr.mv,Math.hypot(x-dr.x0,y-dr.y0));
  if(dr.mv<7)return;clearTimeout(longT);
- if(strokes[dr.k]){if(!dr.stop){if(along(dr.on?dr.x:dr.x0,dr.on?dr.y:dr.y0,x,y,strokes[dr.k])===false)dr.stop=1;dr.on=1}}
+ if(strokes[dr.k]){if(!dr.stop){if(dr.k==='sow'&&!mode)startSow();if(along(dr.on?dr.x:dr.x0,dr.on?dr.y:dr.y0,x,y,(a,b)=>strokes[dr.k](a,b))===false)dr.stop=1;dr.on=1}}
  else if(dr.k==='ghost'){const [a,b]=toT(...toW(x,y)),q=B[mode.t];mode.x=clamp(Math.round(a-dr.gx),0,MAP-q.w);mode.y=clamp(Math.round(b-dr.gy),0,MAP-q.d);modeBar()}
  else{const n=performance.now(),d=Math.max(8,n-dr.lt)/1000;cam.x-=dx/cam.z;cam.y-=dy/cam.z;cam.vx=cam.vx*.6-dx/cam.z/d*.4;cam.vy=cam.vy*.6-dy/cam.z/d*.4;dr.lt=n;clampCam()}
  dr.x=x;dr.y=y;
@@ -1121,7 +1134,7 @@ function up(e){
  const had=ptr.delete(e.pointerId);clearTimeout(longT);if(!had)return;pin=null;
  if(!dr||dr.id!==e.pointerId){if(ptr.size===1){const [i,p]=[...ptr][0];dr={id:i,x0:p.x,y0:p.y,x:p.x,y:p.y,k:'pan',mv:99,lt:performance.now()}}return}
  const d=dr;dr=null;if(d.k==='pan'&&performance.now()-d.lt>90)cam.vx=cam.vy=0;
- if(e.type==='pointercancel'||d.btn||d.mv>=7)return;tap(d.x0,d.y0,d.k);
+ if(e.type==='pointercancel'||d.btn||d.mv>=7)return;tap(d.x0,d.y0,d.lock?'pan':d.k);
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1133,6 +1146,8 @@ addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=0}
 
 function tap(x,y,k){
  const [wx,wy]=toW(x,y),[tx,ty]=toT(wx,wy),ix=Math.floor(tx),iy=Math.floor(ty);
+ if(k==='auto'){const o=pick(wx,wy);k=o&&!B[o.t].flat&&o.t!=='feld'?'pan':fieldNear(x,y,ripe,24)?'harvest':'sow'}
+ if(k==='sow'&&!mode){startSow();return}
  if(strokes[k]){strokes[k](x,y);return}
  if(mode&&mode.k==='place'){if(k!=='ghost'){const q=B[mode.t];mode.x=clamp(Math.round(tx-q.w/2),0,MAP-q.w);mode.y=clamp(Math.round(ty-q.d/2),0,MAP-q.d);modeBar()}return}
  const o=pick(wx,wy);
@@ -1279,7 +1294,7 @@ const PAN={
  settings(){return['Einstellungen','zahnrad',`<div class="card fx"><div class="gr">Soundeffekte<div class="sm">${S.snd?'Eingeschaltet':'Ausgeschaltet'}</div></div>${btn('sound','',S.snd?'Ausschalten':'Einschalten',S.snd?'g':'')}</div>
   <div class="card fx"><div class="gr">Musik<div class="sm">${S.mus?'Eingeschaltet':'Ausgeschaltet'}</div></div>${btn('music','',S.mus?'Ausschalten':'Einschalten',S.mus?'g':'')}</div>
   <div class="card fx">${im('igel','b')}<div class="gr">Einführung<div class="sm">Stups zeigt dir alles Schritt für Schritt</div></div>${btn('tutre','','Starten','')}</div>
-  <div class="card"><b>Steuerung</b><p style="margin:6px 0 0">Karte ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen. Über reife Felder wischen zum Ernten. Gebäude lange gedrückt halten, um sie zu versetzen. Am PC gehen auch Pfeiltasten, + und −.</p></div>
+  <div class="card"><b>Steuerung</b><p style="margin:6px 0 0">Karte ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen. Über reife Felder wischen zum Ernten, über leere zum Säen. Beginne neben den Feldern, um die Karte zu verschieben. Gebäude lange gedrückt halten, um sie zu versetzen. Am PC gehen auch Pfeiltasten, + und −.</p></div>
   <div class="card"><b>Spielstand</b><p style="margin:6px 0">${saveOk?'Wird automatisch in diesem Browser gespeichert.':'Dieser Browser erlaubt kein Speichern. Sichere deinen Stand unten als Text.'} Mit dem Sicherungstext nimmst du ihn auf ein anderes Gerät mit.</p><textarea id="sv" aria-label="Sicherungstext" placeholder="Sicherungstext hier einfügen" spellcheck="false"></textarea><div class="wrap" style="margin-top:8px">${btn('export','','Sicherung erstellen','g')}${btn('import','','Einspielen','g')}</div></div>
   ${panel.sure?`<div class="card"><p>Wirklich alles löschen und neu anfangen?</p><div class="fx">${btn('sure','','Abbrechen','g gr')}${btn('reset','','Ja, löschen','r gr')}</div></div>`:btn('sure','1','Neues Spiel beginnen','r w')}`]},
  shop(tb='farm'){
@@ -1432,9 +1447,9 @@ const flds=()=>S.objs.filter(o=>o.t==='feld');
 const area=l=>{if(!l.length)return null;const x=l.map(o=>o.x),y=l.map(o=>o.y),a=Math.min(...x),b=Math.max(...x)+1,c=Math.min(...y),d=Math.max(...y)+1;if(b-a>7||d-c>7)return{w:[l[0].x+.5,l[0].y+.5],r:1.6,s:[[l[0].x+.2,l[0].y+.5],[l[0].x+.8,l[0].y+.5]]};return{w:[(a+b)/2,(c+d)/2],r:Math.max(b-a,d-c)*.62+.7,s:[[a+.4,(c+d)/2],[b-.4,(c+d)/2]]}};
 const TUT=[
  {},
- {t:'Der Weizen ist reif! Halte den Finger auf ein goldenes Feld und wische über die anderen.',ok:()=>td('harvest')>=4,w:()=>area(flds().filter(q=>q.c&&q.e<=N()))||area(flds().filter(q=>q.c)),g:1,
+ {t:'Der Weizen ist reif! Lege den Finger auf den Weizen und wische darüber. Die Karte bleibt dabei stehen.',ok:()=>td('harvest')>=4,w:()=>area(flds().filter(q=>q.c&&q.e<=N()))||area(flds().filter(q=>q.c)),g:1,
   pre(){let n=0;for(const o of flds()){if(n>=6)break;if(!o.c){o.c='weizen';o.s=N()-9000;o.e=N()-1}if(o.c)o.e=Math.min(o.e,N()-1);n++}const f=S.silo;if(room('weizen')<12)for(const k in CROPS)if(inv(k)>10&&room('weizen')<12)sellNow(k,Math.ceil(inv(k)/2))}},
- {t:'Super! Jetzt neu säen: Tippe ein leeres Feld an und wische dann über alle leeren Felder. Weizen kostet nichts.',ok:()=>td('sow')>=4,w:()=>area(flds().filter(q=>!q.c)),g:1},
+ {t:'Super! Jetzt neu säen: Wische einfach genauso über die leeren Felder. Weizen kostet nichts.',ok:()=>td('sow')>=4,w:()=>area(flds().filter(q=>!q.c)),g:1,pre(){S.crop='weizen'}},
  {t:'Das hier ist die Futtermühle. Tippe sie an und stelle Hühnerfutter her.',ok:()=>td('start')>=1,w:()=>tObj('muehle'),d:['[data-a=rec]:not(.off)'],pre(){if(inv('weizen')<4)give('weizen',4)}},
  {t:'Die Mühle mahlt 20 Sekunden. Wenn die Blase mit dem Futter erscheint, tippe die Mühle an.',ok:()=>td('made')>=1,w:()=>tObj('muehle'),d:['[data-a=take]']},
  {t:'Deine Hühner haben Hunger! Tippe den Hühnerhof an und füttere sie.',ok:()=>td('feed')>=1,w:()=>tObj('huehnerhof'),d:['[data-a=feed]'],pre(){if(!S.objs.some(o=>o.t==='huehnerhof'&&o.an.some(z=>!z.e))){S.objs.find(o=>o.t==='huehnerhof').an[0].e=0}if(!inv('huehnerfutter'))give('huehnerfutter',3)}},
@@ -1458,7 +1473,7 @@ function tutUI(){
  if(S.tut===0&&!panel&&!mode){open_('hello');return}
  const e=$('#tut'),on=s&&s.t&&!panel&&!(mode&&(mode.k==='place'||mode.k==='paint'));e.classList.toggle('on',!!on);document.body.classList.toggle('tuton',!!on);
  if(on){const h=im('igel')+`<div class="say"><span class="nm">Stups</span>${s.t}<div class="wrap"><button class="lnk" data-a="tuts">Überspringen</button><span class="dots" ${s.b?'style="display:none"':''}>${TUT.slice(1).map((q,i)=>`<i class="${i+1<S.tut?'d':i+1===S.tut?'n':''}"></i>`).join('')}</span>${s.b?btn('tutn','',s.b,''):''}</div></div>`;if(h!==tutH){tutH=h;e.innerHTML=h}
-  if(tutLook){tutLook=0;const w=tutTarget();if(w){const p=P(...w.w);glide=[p[0],p[1]-(H>480?H*.09:-H*.2)/cam.z]}}}
+  if(tutLook){tutLook=0;const w=tutTarget();if(w){const p=P(...w.w);glide=[p[0],p[1]-(H>480?H*.09:-H*.15)/cam.z]}}}
  let t=null;if(s&&s.d)for(const q of s.d){const z=[...document.querySelectorAll(q)].find(x=>x.offsetParent||x.id==='n-shop'&&$('#nav').style.display!=='none');if(z&&(!panel||$('#pn').contains(z))){t=z;break}}
  for(const z of document.querySelectorAll('.hint'))if(z!==t)z.classList.remove('hint');if(t){if(!t.classList.contains('hint')&&panel){const r=t.getBoundingClientRect(),pb=$('#pb'),q=pb.getBoundingClientRect(),sr=t.closest('.shoprow');if(r.bottom>q.bottom-12)pb.scrollTop+=r.bottom-q.bottom+16;if(sr&&(r.right>q.right||r.left<q.left))sr.scrollLeft+=r.left-q.left-60}t.classList.add('hint')}tutDom=t;
 }
