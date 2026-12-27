@@ -11,7 +11,7 @@ import { mitVorzeichen, zahl } from '../lib/format';
 import { useLager } from '../lib/kontext';
 import { melde } from '../lib/meldung';
 import { empfange, leseCode, signal } from '../lib/scan';
-import { text } from '../lib/supabase';
+import { istApp, text } from '../lib/supabase';
 
 interface Eintrag { key: string; artikelId?: string; code?: string; buchungen: Buchung[] }
 
@@ -25,7 +25,7 @@ export function ScanSeite() {
   const [treffer, setTreffer] = useState<string | null>(null);
   const [unbekannt, setUnbekannt] = useState<string | null>(null);
   const [liste, setListe] = useState<Eintrag[]>([]);
-  const pc = useBreit();
+  const pc = useBreit() && !istApp; // in der App liegt die Kamera hinter der Oberfläche und braucht das Vollbild
   const [webcam, setWebcam] = useState(false);
 
   const verarbeite = useCallback(async (roh: string) => {

@@ -4,7 +4,13 @@ import { melde } from './meldung';
 import { abgleichen } from './sync';
 import { text } from './supabase';
 
-export const neueId = () => crypto.randomUUID();
+export const neueId = (): string => {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); // ältere Geräte
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('');
+};
 
 let ich = { userId: '', name: '' };
 export const setzeIch = (userId: string, name: string) => { ich = { userId, name }; };

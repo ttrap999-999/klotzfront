@@ -88,6 +88,7 @@ async function umlenken(d: LagerDb, t: keyof typeof VERWEIS, von: string, nach: 
 async function verbuche(d: LagerDb, stapel: Wartend[], antworten: Antwort[]) {
   const zeilen: Partial<Record<SyncTabelle, Record<string, unknown>[]>> = {};
   const nimm = (t: SyncTabelle, r?: object) => { if (r) (zeilen[t] ??= []).push(r as Record<string, unknown>); };
+  const fertig: number[] = [];
   let umgelenkt = false;
   let fehler = 0;
   await d.transaction('rw', [d.ausgang, ...SYNC_TABELLEN.map((t) => d.table(t))], async () => {
@@ -101,7 +102,7 @@ async function verbuche(d: LagerDb, stapel: Wartend[], antworten: Antwort[]) {
         fehler++;
         continue;
       }
-      await d.ausgang.delete(w.seq);
+      fertig.push(w.seq);
       if (op.typ === 'speichern') {
         if (a.id_neu) {
           umgelenkt = true;
@@ -118,6 +119,7 @@ async function verbuche(d: LagerDb, stapel: Wartend[], antworten: Antwort[]) {
       nimm('buchungen', a.buchung);
       nimm('zaehlungen', a.zaehlung);
     }
+    await d.ausgang.bulkDelete(fertig);
     const offen = await d.ausgang.toArray();
     for (const t of SYNC_TABELLEN) await uebernehmen(d, t, zeilen[t] ?? [], false, offen);
   });
@@ -126,9 +128,9 @@ async function verbuche(d: LagerDb, stapel: Wartend[], antworten: Antwort[]) {
 
 async function sendeAlles(d: LagerDb) {
   for (;;) {
-    const offen = (await d.ausgang.orderBy('seq').toArray()).filter((w) => !w.fehler && w.op.typ !== 'foto');
-    if (!offen.length) break;
-    const stapel = offen.filter((w) => w.lager_id === offen[0].lager_id).slice(0, 100);
+    const erste = await d.ausgang.orderBy('seq').filter((w) => !w.fehler && w.op.typ !== 'foto').first();
+    if (!erste) break;
+    const stapel = await d.ausgang.orderBy('seq').filter((w) => !w.fehler && w.op.typ !== 'foto' && w.lager_id === erste.lager_id).limit(400).toArray();
     await verbuche(d, stapel, await sende(stapel[0].lager_id, stapel.map((w) => w.op)));
   }
   for (const w of await d.ausgang.orderBy('seq').toArray()) {
@@ -154,7 +156,7 @@ async function sendeAlles(d: LagerDb) {
 
 // ---------- Holen ----------
 const SEITE = 1000;
-const UEBERLAPPUNG = 300; // fängt gleichzeitig laufende Buchungen auf dem Server ab
+const UEBERLAPPUNG = 1000; // fängt gleichzeitig laufende Buchungen auf dem Server ab
 const VERLAUF_LOKAL = 5000;
 
 function pruefe<T>(r: { data: T | null; error: { message: string } | null }): T {
