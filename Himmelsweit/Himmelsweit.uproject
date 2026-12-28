@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.7",
+	"Category": "Simulation",
+	"Description": "Himmelsweit - Flugsimulator mit echtem Gelände",
+	"Modules": [
+		{ "Name": "HimmelsweitCore", "Type": "Runtime", "LoadingPhase": "PreDefault" },
+		{ "Name": "Himmelsweit", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "CesiumForUnreal", "Enabled": true },
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
+		{ "Name": "RawInput", "Enabled": true, "SupportedTargetPlatforms": [ "Win64" ] },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "DLSS", "Enabled": true, "Optional": true, "SupportedTargetPlatforms": [ "Win64" ] }
+	],
+	"TargetPlatforms": [ "Windows" ]
+}

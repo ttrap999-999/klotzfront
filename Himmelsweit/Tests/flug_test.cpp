@@ -289,6 +289,19 @@ static void Verschiedenes()
 	}
 }
 
+/** Die sichtbaren Ruder muessen sich richtig herum bewegen (HimFlugzeug::Bewegen verlaesst sich darauf). */
+static void Ruderrichtung(const char* id)
+{
+	Flug x(id);
+	x.Start(1500, FindAircraft(id).vCruise);
+	x.Lauf(1.0, [&](const FlightState&) { x.c = Controls(); x.c.throttle = 0.6; x.c.aileron = 0.3; x.c.elevator = 0.2; x.c.rudder = 0.3; return true; });
+	const FlightState& z = x.f.State();
+	Pruefe(z.aileronPos > 1, "Rollen rechts: linkes Querruder nach unten");
+	Pruefe(z.elevatorPos < -1, "Ziehen: Hoehenruder nach oben");
+	Pruefe(z.rudderPos < -1, "Seitenruder rechts: Vorzeichen");
+	Pruefe(z.pDeg > 1, "Rollt nach rechts");
+}
+
 /** Zweites Argument waehlt den Teil: wolkenreiter, stillwind, blitzfalk oder verschiedenes (ohne = alles). */
 int main(int argc, char** argv)
 {
@@ -302,6 +315,7 @@ int main(int argc, char** argv)
 		if (FindAircraft(id).power != PowerKind::None) { StartUndSteigen(id); AutopilotTest(id); }
 		AbrissTest(id);
 		EinsteigerTest(id);
+		Ruderrichtung(id);
 	}
 	if (an("wolkenreiter")) Landung("wolkenreiter", "EDNY", 6);
 	if (an("stillwind")) Landung("stillwind", "EDGS", 3);
