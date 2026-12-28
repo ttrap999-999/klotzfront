@@ -1,0 +1,8 @@
+{"name":"Himmelsweit","tree":{"$className":"DataModel",
+"ReplicatedStorage":{"Himmelsweit":{"$path":"src/Gemeinsam"}},
+"ServerScriptService":{"Himmelsweit":{"$path":"src/Server"}},
+"ReplicatedFirst":{"Himmelsweit":{"$path":"src/Zuerst"}},
+"StarterPlayer":{"$properties":{"CameraMaxZoomDistance":60,"EnableMouseLockOption":false},"StarterPlayerScripts":{"Himmelsweit":{"$path":"src/Client"}}},
+"SoundService":{"$properties":{"DistanceFactor":3,"DopplerScale":0.4,"RolloffScale":1}},
+"Lighting":{"$properties":{"Technology":"Future","Ambient":[0.27,0.29,0.33],"OutdoorAmbient":[0.44,0.47,0.52],"Brightness":2.6,"EnvironmentDiffuseScale":1,"EnvironmentSpecularScale":1,"GlobalShadows":true,"ShadowSoftness":0.2,"ClockTime":10,"GeographicLatitude":47}},
+"Workspace":{"$properties":{"StreamingEnabled":true,"StreamingMinRadius":512,"StreamingTargetRadius":3072,"StreamOutBehavior":"Opportunistic","ModelStreamingBehavior":"Improved","FallenPartsDestroyHeight":-2000,"SignalBehavior":"Deferred"}}}}
