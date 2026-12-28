@@ -1,0 +1,594 @@
+<?xml version="1.0"?>
+<!-- Erzeugt von Werkzeuge/flugzeuge_erzeugen.py - Werte dort aendern, nicht hier. -->
+<fdm_config name="stillwind" version="2.0" release="BETA">
+  <fileheader>
+    <author>Himmelsweit</author>
+    <description>Fiktives Flugzeug stillwind</description>
+  </fileheader>
+  <metrics>
+    <wingarea unit="M2">10.5</wingarea>
+    <wingspan unit="M">15.0</wingspan>
+    <chord unit="M">0.72</chord>
+    <htailarea unit="M2">2.0</htailarea><htailarm unit="M">4.5</htailarm>
+    <vtailarea unit="M2">1.5</vtailarea><vtailarm unit="M">4.5</vtailarm>
+    <location name="AERORP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+    <location name="EYEPOINT" unit="M"><x>-0.3</x><y>-0.28</y><z>0.55</z></location>
+    <location name="VRP" unit="M"><x>0</x><y>0</y><z>0</z></location>
+  </metrics>
+  <mass_balance>
+    <ixx unit="KG*M2">900</ixx><iyy unit="KG*M2">480</iyy><izz unit="KG*M2">1330</izz>
+    <emptywt unit="KG">250</emptywt>
+    <location name="CG" unit="M"><x>0</x><y>0</y><z>0</z></location>
+    <pointmass name="Pilot"><weight unit="KG">85</weight>
+      <location unit="M"><x>-0.55</x><y>0</y><z>0.0</z></location></pointmass>
+    <pointmass name="Zuladung"><weight unit="KG">0</weight>
+      <location unit="M"><x>-0.1</x><y>0</y><z>0.0</z></location></pointmass>
+  </mass_balance>
+  <ground_reactions>
+    <contact type="BOGEY" name="SPORN">
+      <location unit="M"><x>3.9</x><y>0</y><z>-0.1</z></location>
+      <static_friction>0.8</static_friction>
+      <dynamic_friction>0.55</dynamic_friction>
+      <rolling_friction>0.02</rolling_friction>
+      <spring_coeff unit="N/M">9000</spring_coeff>
+      <damping_coeff unit="N/M/SEC">900</damping_coeff>
+      <max_steer unit="DEG">20</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="BOGEY" name="RADL">
+      <location unit="M"><x>-0.25</x><y>-0.18</y><z>-0.72</z></location>
+      <static_friction>0.8</static_friction>
+      <dynamic_friction>0.55</dynamic_friction>
+      <rolling_friction>0.02</rolling_friction>
+      <spring_coeff unit="N/M">26000</spring_coeff>
+      <damping_coeff unit="N/M/SEC">2200</damping_coeff>
+      <max_steer unit="DEG">0</max_steer>
+      <brake_group>LEFT</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="BOGEY" name="RADR">
+      <location unit="M"><x>-0.25</x><y>0.18</y><z>-0.72</z></location>
+      <static_friction>0.8</static_friction>
+      <dynamic_friction>0.55</dynamic_friction>
+      <rolling_friction>0.02</rolling_friction>
+      <spring_coeff unit="N/M">26000</spring_coeff>
+      <damping_coeff unit="N/M/SEC">2200</damping_coeff>
+      <max_steer unit="DEG">0</max_steer>
+      <brake_group>RIGHT</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="STRUCTURE" name="NASE">
+      <location unit="M"><x>-2.1</x><y>0</y><z>-0.42</z></location>
+      <static_friction>0.45</static_friction>
+      <dynamic_friction>0.4</dynamic_friction>
+      <rolling_friction>0.4</rolling_friction>
+      <spring_coeff unit="N/M">48800</spring_coeff>
+      <damping_coeff unit="N/M/SEC">3660</damping_coeff>
+      <max_steer unit="DEG">0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="STRUCTURE" name="LTIP">
+      <location unit="M"><x>0.0</x><y>-7.5</y><z>0.35</z></location>
+      <static_friction>0.45</static_friction>
+      <dynamic_friction>0.4</dynamic_friction>
+      <rolling_friction>0.4</rolling_friction>
+      <spring_coeff unit="N/M">48800</spring_coeff>
+      <damping_coeff unit="N/M/SEC">3660</damping_coeff>
+      <max_steer unit="DEG">0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="STRUCTURE" name="RTIP">
+      <location unit="M"><x>0.0</x><y>7.5</y><z>0.35</z></location>
+      <static_friction>0.45</static_friction>
+      <dynamic_friction>0.4</dynamic_friction>
+      <rolling_friction>0.4</rolling_friction>
+      <spring_coeff unit="N/M">48800</spring_coeff>
+      <damping_coeff unit="N/M/SEC">3660</damping_coeff>
+      <max_steer unit="DEG">0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+  </ground_reactions>
+
+  <flight_control name="Himmelsweit">
+    <property value="0.00">hw/tank-capacity-lbs</property>
+    <property value="0.670">hw/cg-height-m</property>
+    <property value="8.4">hw/ground-pitch-deg</property>
+    <property value="13.0">hw/stall-alpha-deg</property>
+    <channel name="hoehenruder">
+      <summer name="hw/hoehenruder-summe">
+        <input>fcs/elevator-cmd-norm</input>
+        <input>fcs/pitch-trim-cmd-norm</input>
+        <clipto><min>-1</min><max>1</max></clipto>
+      </summer>
+      <aerosurface_scale name="hw/hoehenruder-ziel">
+        <input>hw/hoehenruder-summe</input>
+        <range><min>-0.38397</min><max>0.38397</max></range>
+      </aerosurface_scale>
+      <actuator name="hw/hoehenruder-stellglied">
+        <input>hw/hoehenruder-ziel</input>
+        <lag>18</lag>
+        <output>fcs/elevator-pos-rad</output>
+      </actuator>
+    </channel>
+    <channel name="querruder">
+      <summer name="hw/querruder-summe">
+        <input>fcs/aileron-cmd-norm</input>
+        <input>fcs/roll-trim-cmd-norm</input>
+        <clipto><min>-1</min><max>1</max></clipto>
+      </summer>
+      <aerosurface_scale name="hw/querruder-ziel">
+        <input>hw/querruder-summe</input>
+        <range><min>-0.34907</min><max>0.34907</max></range>
+      </aerosurface_scale>
+      <actuator name="hw/querruder-stellglied">
+        <input>hw/querruder-ziel</input>
+        <lag>18</lag>
+        <output>fcs/left-aileron-pos-rad</output>
+      </actuator>
+    </channel>
+    <channel name="seitenruder">
+      <summer name="hw/seitenruder-summe">
+        <input>fcs/rudder-cmd-norm</input>
+        <input>fcs/yaw-trim-cmd-norm</input>
+        <clipto><min>-1</min><max>1</max></clipto>
+      </summer>
+      <aerosurface_scale name="hw/seitenruder-ziel">
+        <input>hw/seitenruder-summe</input>
+        <range><min>-0.43633</min><max>0.43633</max></range>
+      </aerosurface_scale>
+      <actuator name="hw/seitenruder-stellglied">
+        <input>hw/seitenruder-ziel</input>
+        <lag>18</lag>
+        <output>fcs/rudder-pos-rad</output>
+      </actuator>
+    </channel>
+    <channel name="klappen">
+      <kinematic name="hw/klappen">
+        <input>fcs/flap-cmd-norm</input>
+        <traverse>
+          <setting><position>0</position><time>0</time></setting>
+          <setting><position>1</position><time>1</time></setting>
+        </traverse>
+        <output>fcs/flap-pos-norm</output>
+      </kinematic>
+    </channel>
+
+    <channel name="bremsklappen">
+      <kinematic name="hw/bremsklappen">
+        <input>fcs/speedbrake-cmd-norm</input>
+        <traverse>
+          <setting><position>0</position><time>0</time></setting>
+          <setting><position>1</position><time>1.0</time></setting>
+        </traverse>
+        <output>fcs/speedbrake-pos-norm</output>
+      </kinematic>
+    </channel>
+    <channel name="Struktur">
+      <fcs_function name="hw/structure-contact">
+        <function><sum><value>0</value><value>0</value></sum></function>
+      </fcs_function>
+    </channel>
+  </flight_control>
+  <aerodynamics>
+    <function name="aero/hw/ruderwirkung">
+      <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+                 0.0000   1.00000
+                13.0000   1.00000
+                19.0000   0.60000
+                45.0000   0.35000
+            </tableData>
+          </table>
+    </function>
+    <axis name="LIFT">
+      <function name="aero/coefficient/CLalpha">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">aero/h_b-mac-ft</independentVar>
+            <tableData>
+                 0.0000   1.14000
+                 0.1000   1.10000
+                 0.3000   1.04500
+                 0.6000   1.01000
+                 1.0000   1.00000
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+               -90.0000  -0.00000
+               -60.0000  -0.90933
+               -40.0000  -1.03405
+               -30.0000  -0.90933
+               -24.0000  -0.78134
+               -20.0000  -0.70362
+               -17.0000  -0.81324
+               -15.0000  -0.92353
+               -12.0000  -0.74644
+                -8.0000  -0.36187
+                -4.0000   0.02904
+                 0.0000   0.42000
+                 4.0000   0.81092
+                 8.0000   1.20034
+                10.0000   1.38648
+                12.0000   1.52130
+                13.0000   1.51878
+                14.0000   1.41632
+                15.0000   1.20554
+                16.0000   0.96634
+                17.0000   0.79585
+                18.0000   0.71306
+                20.0000   0.69278
+                23.0000   0.75663
+                27.0000   0.84951
+                32.0000   0.94373
+                40.0000   1.03405
+                60.0000   0.90933
+                90.0000   0.00000
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/CLklappen">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/flap-pos-norm</property>
+          <property>aero/hw/ruderwirkung</property>
+          <value>0.0</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CLspoiler">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/speedbrake-pos-norm</property>
+          <value>-0.22</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CLq">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>velocities/q-aero-rad_sec</property>
+          <property>aero/ci2vel</property>
+          <value>5.0</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CLde">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/elevator-pos-rad</property>
+          <value>0.45</value>
+        </product>
+      </function>
+    </axis>
+    <axis name="DRAG">
+      <function name="aero/coefficient/CD0">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <value>0.0095</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDi">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>aero/cl-squared</property>
+          <table>
+            <independentVar lookup="row">aero/h_b-mac-ft</independentVar>
+            <tableData>
+                 0.0000   0.40000
+                 0.1000   0.52000
+                 0.3000   0.76000
+                 0.6000   0.93000
+                 1.0000   1.00000
+            </tableData>
+          </table>
+          <value>0.01615</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDabriss">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+               -90.0000   1.60000
+               -60.0000   1.20000
+               -40.0000   0.66108
+               -30.0000   0.40000
+               -24.0000   0.24264
+               -20.0000   0.10918
+               -17.0000   0.04559
+               -15.0000   0.01786
+               -12.0000   0.00000
+                -8.0000   0.00000
+                -4.0000   0.00000
+                 0.0000   0.00000
+                 4.0000   0.00000
+                 8.0000   0.00000
+                10.0000   0.00000
+                12.0000   0.00000
+                13.0000   0.00000
+                14.0000   0.00780
+                15.0000   0.01786
+                16.0000   0.03039
+                17.0000   0.04559
+                18.0000   0.06366
+                20.0000   0.10918
+                23.0000   0.20356
+                27.0000   0.32977
+                32.0000   0.44930
+                40.0000   0.66108
+                60.0000   1.20000
+                90.0000   1.60000
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDmach">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">velocities/mach</independentVar>
+            <tableData>
+                 0.0000   0.00000
+                 0.7400   0.00000
+                 0.8000   0.01200
+                 0.9000   0.07000
+                 1.0000   0.12000
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDbeta">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar lookup="row">aero/beta-deg</independentVar>
+            <tableData>
+               -90.0000   1.00000
+               -20.0000   0.03500
+                 0.0000   0.00000
+                20.0000   0.03500
+                90.0000   1.00000
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDklappen">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/flap-pos-norm</property>
+          <value>0.0</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDspoiler">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/speedbrake-pos-norm</property>
+          <value>0.052</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CDfahrwerk">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>gear/gear-pos-norm</property>
+          <value>0.0</value>
+        </product>
+      </function>
+    </axis>
+    <axis name="SIDE">
+      <function name="aero/coefficient/CYb">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>aero/beta-rad</property>
+          <value>-0.33</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CYdr">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/rudder-pos-rad</property>
+          <value>0.14</value>
+        </product>
+      </function>
+    </axis>
+    <axis name="ROLL">
+      <function name="aero/coefficient/Clb">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/beta-rad</property>
+          <value>-0.1</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Clp">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/bi2vel</property>
+          <property>velocities/p-aero-rad_sec</property>
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+                 0.0000  -0.54000
+                12.0000  -0.54000
+                15.0000  -0.08100
+                18.0000   0.09720
+                25.0000  -0.16200
+                60.0000  -0.16200
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/Clr">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/bi2vel</property>
+          <property>velocities/r-aero-rad_sec</property>
+          <value>0.14</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Clda">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>fcs/left-aileron-pos-rad</property>
+          <property>aero/hw/ruderwirkung</property>
+          <value>0.2</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cldr">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>fcs/rudder-pos-rad</property>
+          <value>0.006</value>
+        </product>
+      </function>
+    </axis>
+    <axis name="PITCH">
+      <function name="aero/coefficient/Cm0">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <value>0.06</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmalpha">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+               -90.0000   0.80000
+               -30.0000   0.44506
+                 0.0000   0.00000
+                13.0000  -0.19286
+                18.0000  -0.36704
+                45.0000  -0.61000
+                90.0000  -0.90000
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmq">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>aero/ci2vel</property>
+          <property>velocities/q-aero-rad_sec</property>
+          <value>-16.0</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmadot">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>aero/ci2vel</property>
+          <property>aero/alphadot-rad_sec</property>
+          <value>-4.5</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmde">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>fcs/elevator-pos-rad</property>
+          <property>aero/hw/ruderwirkung</property>
+          <value>-1.25</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmklappen">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>fcs/flap-pos-norm</property>
+          <value>0.0</value>
+        </product>
+      </function>
+    </axis>
+    <axis name="YAW">
+      <function name="aero/coefficient/Cnb">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/beta-rad</property>
+          <value>0.055</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cnp">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/bi2vel</property>
+          <property>velocities/p-aero-rad_sec</property>
+          <value>-0.05</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cnr">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/bi2vel</property>
+          <property>velocities/r-aero-rad_sec</property>
+          <value>-0.06</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cnda">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>fcs/left-aileron-pos-rad</property>
+          <value>-0.016</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cndr">
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>fcs/rudder-pos-rad</property>
+          <property>aero/hw/ruderwirkung</property>
+          <value>-0.045</value>
+        </product>
+      </function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

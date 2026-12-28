@@ -1,0 +1,17 @@
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+ThirdParty/JSBSim/
+Tests/build/
+*.sln
+*.slnx
+.vs/
+.vscode/
+Paket/
+# Zugangsschluessel gehoeren nie ins Projekt
+schluessel.ini
+*.key
