@@ -2,6 +2,8 @@
 --!native
 -- Berechnete PBR-Texturen (Farbe, Normalen, Rauheit, Metall) fuer lackiertes Flugzeugblech mit Stoessen und Nieten.
 local AssetService = game:GetService("AssetService")
+local Gemeinsam = game:GetService("ReplicatedStorage"):WaitForChild("Himmelsweit")
+local FlugzeugModell = require(Gemeinsam.FlugzeugModell)
 local M = {}
 local N = 512
 local vorlage: SurfaceAppearance? | false = nil
@@ -98,6 +100,92 @@ function M.blech(farbe: Color3): SurfaceAppearance?
 		gefaerbt[k] = s
 	end
 	return gefaerbt[k]:Clone()
+end
+
+-- ===== Bildseiten der echten Flugzeugmodelle =====
+type Seite = { inhalt: Content?, haut: SurfaceAppearance? }
+local seiten: { [string]: Seite | false } = {}
+local arbeit: { [string]: boolean } = {}
+local halten = {} -- Bilder, die im Speicher bleiben muessen
+
+local function pause()
+	task.wait()
+end
+
+local function alsBild(b: buffer, g: number): Content
+	local e = assert(AssetService:CreateEditableImage({ Size = Vector2.new(g, g) }), "Bild nicht erlaubt")
+	e:WritePixelsBuffer(Vector2.zero, Vector2.new(g, g), b)
+	-- unveraenderliche Fassung braucht weniger Speicher
+	local ok, erg, fest = pcall(function()
+		return AssetService:CreateDataModelContentAsync(Content.fromObject(e))
+	end)
+	if ok and erg == Enum.CreateContentResult.Success and fest then
+		e:Destroy()
+		return fest
+	end
+	table.insert(halten, e)
+	return Content.fromObject(e)
+end
+
+-- Normalen und Rauheit aus der Zeichnung ableiten: dunkle Fugen liegen tiefer und sind stumpfer
+local function relief(b: buffer): (buffer, buffer)
+	local G = FlugzeugModell.SEITE
+	local H = G // 2
+	local function hell(x: number, y: number): number
+		return buffer.readu8(b, ((y % H) * 2 * G + (x % H) * 2) * 4 + 1)
+	end
+	local nb, rb = buffer.create(H * H * 4), buffer.create(H * H * 4)
+	local o = 0
+	for y = 0, H - 1 do
+		for x = 0, H - 1 do
+			local h = hell(x, y)
+			local gx = math.clamp((hell(x + 1, y) - hell(x - 1, y)) / 255, -0.22, 0.22)
+			local gy = math.clamp((hell(x, y + 1) - hell(x, y - 1)) / 255, -0.22, 0.22)
+			local l = 1 / math.sqrt(gx * gx + gy * gy + 1)
+			buffer.writeu32(nb, o, bit32.bor((127.5 - gx * l * 127) // 1, bit32.lshift((127.5 + gy * l * 127) // 1, 8), bit32.lshift((127.5 + l * 127) // 1, 16), 0xFF000000))
+			-- Lack glaenzt, Gummi und Fugen sind stumpf
+			local r = (if h < 45 then 165 else 72) + math.min((math.abs(gx) + math.abs(gy)) * 260, 80) // 1
+			buffer.writeu32(rb, o, bit32.bor(r, bit32.lshift(r, 8), bit32.lshift(r, 16), 0xFF000000))
+			o += 4
+		end
+		if y % 64 == 63 then
+			pause()
+		end
+	end
+	return nb, rb
+end
+
+-- Liefert Farbbild und (auf hoher Stufe) die PBR-Oberflaeche; nil, wenn das Geraet keine Bilder berechnen darf. Kann warten.
+function M.seite(id: string, nr: number, pbr: boolean): Seite?
+	local k = id .. nr .. tostring(pbr)
+	while arbeit[k] do
+		task.wait()
+	end
+	if seiten[k] == nil then
+		arbeit[k] = true
+		local ok, s = pcall(function(): Seite
+			local b = FlugzeugModell.bild(id, nr, pause)
+			local farbe = alsBild(b, FlugzeugModell.SEITE)
+			if not pbr then
+				return { inhalt = farbe }
+			end
+			local nb, rb = relief(b)
+			local H = FlugzeugModell.SEITE // 2
+			local mb = buffer.create(4 * 4 * 4)
+			for i = 0, 15 do
+				buffer.writeu32(mb, i * 4, 0xFF1C1C1C)
+			end
+			return { inhalt = farbe, haut = AssetService:CreateSurfaceAppearanceAsync({
+				ColorMap = farbe, NormalMap = alsBild(nb, H), RoughnessMap = alsBild(rb, H), MetalnessMap = alsBild(mb, 4),
+			}) }
+		end)
+		if not ok then
+			warn("Himmelsweit: Bildseite " .. k .. " nicht moeglich, einfache Farben werden benutzt (" .. tostring(s) .. ")")
+		end
+		seiten[k] = if ok then s else false
+		arbeit[k] = nil
+	end
+	return seiten[k] or nil
 end
 
 return M

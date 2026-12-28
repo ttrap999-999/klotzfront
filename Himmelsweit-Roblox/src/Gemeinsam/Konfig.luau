@@ -17,6 +17,8 @@ local Konfig = {
 	DATENBANK = "Himmelsweit_v1",
 	TAGESLAENGE = 24 * 60, -- Sekunden fuer einen ganzen Tag
 
+	BILD_KOPFUEBER = false, -- auf true stellen, falls die Lackierung der Flugzeuge auf dem Kopf steht
+
 	-- Eigene Tonaufnahmen: Nummer als "rbxassetid://..." eintragen. Voreingestellt sind Dateien, die Roblox mitliefert.
 	TOENE = {
 		Triebwerk = "rbxasset://sounds/action_falling.mp3",

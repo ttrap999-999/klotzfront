@@ -315,6 +315,7 @@ lege("DataStoreService", { GetDataStore = function(_, n) return { UpdateAsync = 
 	return neuW
 end } end })
 -- Netze und Bilder
+lege("EncodingService", require("./lader").encoding)
 E.dreiecke, E.netze = 0, 0
 local function inhalt(o) return { objekt = o } end
 lege("AssetService", {
@@ -345,8 +346,8 @@ lege("AssetService", {
 		E.netze += 1 E.dreiecke += n.f
 		return m
 	end,
-	CreateEditableImage = function(_, o) assert(typeof(o.Size) == "Vector2") if E.keineNetze then error("Image APIs nicht erlaubt") end return { Size = o.Size, WritePixelsBuffer = function(_, p, g, b) assert(buffer.len(b) == g.X * g.Y * 4) end, DrawRectangle = nichts, DrawCircle = nichts } end,
-	CreateSurfaceAppearanceAsync = function(_, t) for k, v in t do assert(v.objekt, k) end local s = neu("SurfaceAppearance") return s end,
+	CreateEditableImage = function(_, o) assert(typeof(o.Size) == "Vector2") if E.keineNetze then error("Image APIs nicht erlaubt") end return { Size = o.Size, WritePixelsBuffer = function(_, p, g, b) assert(buffer.len(b) == g.X * g.Y * 4) end, DrawRectangle = nichts, DrawCircle = nichts, Destroy = nichts } end,
+	CreateSurfaceAppearanceAsync = function(_, t) for k, v in t do assert(v.objekt, k) end E.aufrufe.haut = (E.aufrufe.haut or 0) + 1 local s = neu("SurfaceAppearance") return s end,
 })
 E.klassen.SurfaceAppearance = nil
 
@@ -406,6 +407,11 @@ end
 function E.ordner(pfad, eltern)
 	local o = neu("Folder") o.Name = "Himmelsweit"
 	for _, n in fs.readDir(pfad) do
+		if fs.isDir(pfad .. "/" .. n) then
+			local u = E.ordner(pfad .. "/" .. n, o) u.Name = n
+			if fs.isFile(pfad .. "/" .. n .. "/init.luau") then roh[u].quelle = pfad .. "/" .. n .. "/init.luau" end
+			continue
+		end
 		texte[pfad .. "/" .. n] = fs.readFile(pfad .. "/" .. n)
 		local m = neu(if n:find("%.server") then "Script" elseif n:find("%.client") then "LocalScript" else "ModuleScript")
 		m.Name = n:match("^[^.]+") roh[m].quelle = pfad .. "/" .. n m.Parent = o

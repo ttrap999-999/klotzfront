@@ -586,6 +586,13 @@ function M.baue(d: Flugzeuge.Daten, fein: number): { Stueck }
 	return s.stuecke
 end
 
+-- Nur das Fahrwerk (fuer echte Modelle, die keines mitbringen)
+function M.fahrwerk(d: Flugzeuge.Daten): { Stueck }
+	local s: Sammler = { stuecke = {}, nach = {} }
+	fahrwerkBau(s, d)
+	return s.stuecke
+end
+
 -- Grobe Kollisionskoerper fuer den Server: {teil, Groesse, Lage} in Metern
 function M.koerper(d: Flugzeuge.Daten): { { any } }
 	local f = d.form

@@ -176,6 +176,11 @@ E.schliessen_ = nil
 E.task.spawn(E.schliessen) laufe(3)
 local s = E.speicher["Himmelsweit_v1S_1"]
 pruefe(s and s.daten.muenzen == p.muenzen and s.sperre == nil, "gespeichert und freigegeben")
+-- Echte Modelle und ihre Bilder muessen geladen worden sein (ausser wenn Netze gesperrt sind)
+if not E.keineNetze then
+	for t in E.warnungen do pruefe(not t:find("nicht ladbar") and not t:find("nicht moeglich"), t) end
+	pruefe((E.aufrufe.haut or 0) > 0 or art == "touch", --[[ Handy: Farbbild ohne PBR ]] "PBR-Oberflaechen benutzt")
+end
 for t, k in E.fehler do schlecht += 1 end
 for t, k in E.unbekannt do print("pruefen x" .. k .. ": " .. t:sub(1, 160)) end
 print("Aufrufe", E.aufrufe.WriteVoxels, E.aufrufe.FillBlock, "Netze", E.netze, "Dreiecke", E.dreiecke)

@@ -5,6 +5,7 @@ local Gemeinsam = game:GetService("ReplicatedStorage"):WaitForChild("Himmelsweit
 local Konfig = require(Gemeinsam.Konfig)
 local Flugzeuge = require(Gemeinsam.Flugzeuge)
 local FlugzeugForm = require(Gemeinsam.FlugzeugForm)
+local FlugzeugModell = require(Gemeinsam.FlugzeugModell)
 local Geometrie = require(Gemeinsam.Geometrie)
 local Schaden = require(Gemeinsam.Schaden)
 local Netze = require(script.Parent.Netze)
@@ -25,6 +26,7 @@ type Ansicht = {
 }
 M.liste = {} :: { [Model]: Ansicht }
 local bauplan: { [string]: { any } } = {}
+local baut: { [string]: boolean } = {}
 
 local ordner = Instance.new("Folder")
 ordner.Name = "FlugzeugAnsichten"
@@ -32,8 +34,26 @@ ordner.Parent = workspace
 
 local function stueckliste(d: Flugzeuge.Daten): { any }
 	local k = d.id .. M.stufe.feinheit
+	local fein = M.stufe.feinheit
+	while baut[k] do
+		task.wait()
+	end
 	if not bauplan[k] then
-		bauplan[k] = FlugzeugForm.baue(d, M.stufe.feinheit)
+		baut[k] = true
+		-- Echtes Modell; nur wenn es sich nicht laden laesst, das berechnete
+		local t0 = os.clock()
+		local ok, s = pcall(FlugzeugModell.baue, d, fein, function()
+			if os.clock() - t0 > 0.006 then
+				task.wait()
+				t0 = os.clock()
+			end
+		end)
+		if not ok then
+			warn("Himmelsweit: Modell " .. d.id .. " nicht ladbar: " .. tostring(s))
+			s = FlugzeugForm.baue(d, fein)
+		end
+		bauplan[k] = s
+		baut[k] = nil
 	end
 	return bauplan[k]
 end
@@ -49,7 +69,7 @@ local function kopie(d: Flugzeuge.Daten, i: number, st: any, art: string): (Base
 			return Geometrie.kratzer(st.netz, math.clamp(math.floor(#st.netz.t / 14), 4, 90), i * 17 + 3)
 		end
 		return st.netz
-	end, S, Textur.KACHEL)
+	end, S, if st.bild then 1 else Textur.KACHEL)
 	if not vorlage then
 		return nil, mitte
 	end
@@ -67,7 +87,20 @@ local function kopie(d: Flugzeuge.Daten, i: number, st: any, art: string): (Base
 	p.Reflectance = st.glanz * 0.5
 	p.Transparency = st.durch
 	p.CastShadow = st.durch == 0 and st.stoff ~= "Neon"
-	if st.pbr then
+	if st.bild then
+		local seite = Textur.seite(d.id, st.bild, M.stufe.pbr)
+		if seite then
+			local haut = seite.haut
+			if haut then
+				local s = haut:Clone()
+				s.Color = if art == "beule" then Color3.fromRGB(176, 170, 163) else Color3.new(1, 1, 1)
+				s.Parent = p
+			elseif seite.inhalt then
+				(p :: any).TextureContent = seite.inhalt
+				p.Color = Color3.new(1, 1, 1)
+			end
+		end
+	elseif st.pbr then
 		if M.stufe.pbr then
 			local s = Textur.blech(farbe)
 			if s then
@@ -357,7 +390,7 @@ function M.schritt(dt: number, kamera: Vector3, nacht: boolean)
 			if art == "querruder" then
 				g *= CFrame.Angles(-a.roll * s.seite * rad(20), 0, 0)
 			elseif art == "klappe" then
-				g *= CFrame.new(0, -a.klappen * f.tiefeInnen * 0.05 * S, a.klappen * f.tiefeInnen * 0.1 * S) * CFrame.Angles(a.klappen * rad(36), 0, 0)
+				g *= CFrame.new(0, -a.klappen * f.tiefeInnen * 0.02 * S, a.klappen * f.tiefeInnen * 0.04 * S) * CFrame.Angles(a.klappen * rad(36), 0, 0)
 			elseif art == "stoer" then
 				local r = math.max(a.stoer, math.max(a.roll * s.seite, 0) * 0.25)
 				g *= CFrame.Angles(-r * rad(50), 0, 0)
