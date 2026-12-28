@@ -8,7 +8,7 @@ import { ROLLE, zeit } from '../lib/format';
 import { useAnmeldung, useLager } from '../lib/kontext';
 import { melde } from '../lib/meldung';
 import { abgleichen, useSyncStatus } from '../lib/sync';
-import { rpc, supabase, webUrl } from '../lib/supabase';
+import { istDemo, rpc, supabase, webUrl } from '../lib/supabase';
 
 interface Einladung { id: string; token: string; rolle: Rolle; laeuft_ab: string; max_nutzungen: number; genutzt: number }
 const linkVon = (t: string) => (webUrl ? `${webUrl}/#/einladung/${t}` : `lagerfuchs://einladung/${t}`);
@@ -111,6 +111,7 @@ function LinkDialog({ e, zu }: { e: Einladung; zu: () => void }) {
           <Knopf art="neben" onClick={() => void los(async () => { await navigator.clipboard.writeText(link); melde('Link kopiert.'); })}><Copy size={20} /> Kopieren</Knopf>
           <Knopf onClick={() => void los(async () => { if ((await teileLink(`Einladung zu „${lager.name}“ in Lagerfuchs`, link)) === 'kopiert') melde('Link kopiert.'); })}><Share2 size={20} /> Teilen</Knopf>
         </div>
+        {istDemo && <p className="font-semibold">In der Vorschau führt der Link noch nirgendwohin.</p>}
         <p className="text-sm">Rolle: {ROLLE[e.rolle]}. Wer den Link hat, kann beitreten – schick ihn nur an die richtige Person.</p>
       </div>
     </Dialog>

@@ -9,7 +9,7 @@ import { useAnmeldung, useLager, useWahl } from '../lib/kontext';
 import { melde } from '../lib/meldung';
 import { signal } from '../lib/scan';
 import { abgleichen, erneut, useSyncStatus, verwerfen } from '../lib/sync';
-import { deutsch, kontakt, rpc, supabase } from '../lib/supabase';
+import { deutsch, istDemo, kontakt, rpc, supabase } from '../lib/supabase';
 
 const Block = ({ titel, children }: { titel: string; children: ReactNode }) => <section className="karte space-y-3"><h2 className="text-2xl">{titel}</h2>{children}</section>;
 
@@ -59,9 +59,9 @@ export function EinstellungenSeite() {
         <form className={zeile} onSubmit={form(async () => { if (!name.trim()) throw new Error('Bitte einen Namen eingeben.'); await rpc('mein_name', { p_name: name }); await abgleichen(); melde('Gespeichert.'); })}>
           <Feld titel="Mein Name">{(i) => <input id={i} maxLength={80} autoComplete="name" className="feld" value={name} onChange={(x) => setName(x.target.value)} />}</Feld><Knopf type="submit" art="neben" disabled={!verbunden || laeuft}>Speichern</Knopf>
         </form>
-        <form className={zeile} onSubmit={form(async () => { if (pw.length < 8) throw new Error('Das Passwort braucht mindestens 8 Zeichen.'); const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw new Error(deutsch(error.message)); setPw(''); melde('Passwort geändert.'); })}>
+        {!istDemo && <form className={zeile} onSubmit={form(async () => { if (pw.length < 8) throw new Error('Das Passwort braucht mindestens 8 Zeichen.'); const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw new Error(deutsch(error.message)); setPw(''); melde('Passwort geändert.'); })}>
           <Feld titel="Neues Passwort">{(i) => <input id={i} type="password" autoComplete="new-password" className="feld" value={pw} onChange={(x) => setPw(x.target.value)} />}</Feld><Knopf type="submit" art="neben" disabled={!verbunden || laeuft}>Ändern</Knopf>
-        </form>
+        </form>}
         <div className="flex flex-wrap gap-2"><Knopf art="neben" onClick={() => setFrage('abmelden')}><LogOut size={20} /> Abmelden</Knopf><Knopf art="leise" className="text-rot" disabled={!verbunden} onClick={() => setFrage('konto')}><Trash2 size={20} /> Konto und Daten löschen</Knopf></div>
       </Block>
       <p className="text-center"><Link to="/datenschutz" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Datenschutz</Link></p>

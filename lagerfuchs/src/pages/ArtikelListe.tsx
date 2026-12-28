@@ -9,6 +9,7 @@ import type { Artikel } from '../lib/db';
 import { useEinstellungen } from '../lib/einstellungen';
 import { datum, ortName, tageBis, vergleiche, zahl, zustand } from '../lib/format';
 import { type LagerDaten, useLager } from '../lib/kontext';
+import { useSyncStatus } from '../lib/sync';
 
 export const suche = (l: Pick<LagerDaten, 'ortVon' | 'kategorieVon'>, a: Artikel, q: string) => {
   const heu = [a.name, a.barcode, a.notiz, ortName(l.ortVon.get(a.ort_id ?? '')), l.kategorieVon.get(a.kategorie_id ?? '')?.name].join(' ').toLowerCase();
@@ -18,6 +19,7 @@ type Spalte = 'name' | 'ort' | 'kategorie' | 'bestand' | 'ablauf';
 
 export function ArtikelBrowser() {
   const l = useLager();
+  const { bereit, verbunden } = useSyncStatus();
   const pc = useBreit();
   const { ablaufTage } = useEinstellungen();
   const [p, setP] = useSearchParams();
@@ -57,6 +59,7 @@ export function ArtikelBrowser() {
   );
   const gefiltert = !!(q || kat || ort || nur);
 
+  if (!l.artikel.length && !bereit && verbunden) return <p role="status" className="py-12 text-center text-lg text-leise">Artikel werden geladen …</p>;
   if (!l.artikel.length)
     return (
       <Leer titel="Noch keine Artikel im Lager">

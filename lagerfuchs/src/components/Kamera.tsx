@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { aendere, useEinstellungen } from '../lib/einstellungen';
 import { empfange, weckeTon } from '../lib/scan';
-import { istApp } from '../lib/supabase';
+import { istApp, istDemo } from '../lib/supabase';
 import { Knopf, Symbol } from './ui';
 
 /** Meldet einen Code nur einmal, solange er im Bild bleibt. Erst nach kurzem Wegnehmen zählt er erneut. */
@@ -23,6 +23,7 @@ export function einmalig(melde: (c: string) => void, pause = 1200, jetzt = () =>
 
 const kameraFehler = (e: unknown) => {
   const n = (e as Error).name;
+  if (istDemo && (n === 'NotAllowedError' || n === 'SecurityError')) return 'In dieser Vorschau ist die Kamera nicht freigegeben. Nimm einen Beispiel-Code.';
   if (n === 'NotAllowedError' || n === 'SecurityError') return 'Die Kamera ist gesperrt. Bitte erlaube sie in den Einstellungen des Browsers bzw. des Handys für Lagerfuchs.';
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Keine Kamera gefunden. Du kannst einen USB-Handscanner nutzen oder den Code eintippen.';
   if (n === 'NotReadableError') return 'Die Kamera wird gerade von einem anderen Programm benutzt.';
@@ -71,6 +72,8 @@ export function Kamera({ onCode, className = '' }: { onCode: (c: string) => void
     void (async () => {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Die Kamera geht nur über eine sichere Adresse (https://).');
       const [{ BarcodeDetector, prepareZXingModule }, { default: wasm }] = await Promise.all([import('barcode-detector/ponyfill'), import('zxing-wasm/reader/zxing_reader.wasm?url')]);
+      if (istDemo) prepareZXingModule({ overrides: { wasmBinary: Uint8Array.from(atob(wasm.split(',')[1]), (c) => c.charCodeAt(0)).buffer } });
+      else
       prepareZXingModule({ overrides: { locateFile: (p: string, prefix: string) => (p.endsWith('.wasm') ? new URL(wasm, document.baseURI).href : prefix + p) } });
       const groesse = { width: { ideal: 1280 }, height: { ideal: 720 } };
       strom = await navigator.mediaDevices.getUserMedia({ video: kamera ? { deviceId: { exact: kamera }, ...groesse } : { facingMode: 'environment', ...groesse } })

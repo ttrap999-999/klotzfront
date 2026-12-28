@@ -8,12 +8,14 @@ const hoerer = new Set<() => void>();
 const dunkelSystem = matchMedia('(prefers-color-scheme: dark)');
 
 function wendeAn() {
-  const dunkel = wert.design === 'dunkel' || (wert.design === 'auto' && dunkelSystem.matches);
+  const rahmen = import.meta.env.MODE === 'demo' ? document.documentElement.dataset.theme : undefined; // die Vorschau folgt dem Rahmen, in dem sie läuft
+  const dunkel = wert.design === 'dunkel' || (wert.design === 'auto' && (rahmen ? rahmen === 'dark' : dunkelSystem.matches));
   document.documentElement.classList.toggle('dark', dunkel);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dunkel ? '#0e1213' : '#14191b');
 }
 wendeAn();
 dunkelSystem.addEventListener('change', wendeAn);
+if (import.meta.env.MODE === 'demo') new MutationObserver(wendeAn).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
 export const einstellungen = () => wert;
 export function aendere(e: Partial<Einstellungen>) {

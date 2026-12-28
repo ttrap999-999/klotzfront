@@ -1,6 +1,7 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { istApp } from './supabase';
+import { speichereInVorschau } from '../demo/speichern';
+import { istApp, istDemo } from './supabase';
 
 /** Im Browser: Download. In der App: Teilen-Menü (Speichern, Drucken, Senden). */
 export async function gibAus(name: string, inhalt: string | Blob) {
@@ -10,6 +11,7 @@ export async function gibAus(name: string, inhalt: string | Blob) {
     await Share.share({ title: name, files: [uri] }).catch((e: Error) => { if (!/cancel/i.test(e.message)) throw e; });
     return;
   }
+  if (istDemo) return void (await speichereInVorschau(name, inhalt));
   const url = URL.createObjectURL(typeof inhalt === 'string' ? new Blob([inhalt], { type: 'text/csv;charset=utf-8' }) : inhalt);
   const a = document.createElement('a');
   a.href = url;

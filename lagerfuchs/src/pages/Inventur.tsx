@@ -55,7 +55,9 @@ export function InventurDetail() {
   const { verbunden } = useSyncStatus();
   const inv = l.inventuren.find((i) => i.id === id);
   const offen = inv?.status === 'offen';
-  const [zeige, setZeige] = useState<'fehlt' | 'gezaehlt' | 'abweichung'>(offen ? 'fehlt' : 'abweichung');
+  // Ohne eigene Wahl: beim Zählen das Fehlende, danach die Abweichungen (die Inventur kann beim ersten Anzeigen noch laden)
+  const [wahl, setZeige] = useState<'fehlt' | 'gezaehlt' | 'abweichung' | null>(null);
+  const zeige = wahl ?? (offen ? 'fehlt' : 'abweichung');
   const [q, setQ] = useState('');
   const [aktiv, setAktiv] = useState<string | null>(null);
   const [scan, setScan] = useState(false);

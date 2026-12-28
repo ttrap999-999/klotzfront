@@ -6,6 +6,8 @@ import { Kopf, knopf, useBreit } from '../components/ui';
 import { db } from '../lib/db';
 import { useEinstellungen } from '../lib/einstellungen';
 import { tageBis, zahl, zustand } from '../lib/format';
+import { DemoHinweis } from '../demo/teile';
+import { istDemo } from '../lib/supabase';
 import { useLager } from '../lib/kontext';
 import { ArtikelBrowser } from './ArtikelListe';
 
@@ -25,6 +27,7 @@ export function Uebersicht() {
   return (
     <>
       <Kopf titel="Übersicht">{darf && <Link to="/artikel/neu" className={knopf()}><Plus size={20} /> Neuer Artikel</Link>}</Kopf>
+      {istDemo && <DemoHinweis />}
       {offen && <Link to={`/inventur/${offen.id}`} className="mb-4 flex min-h-12 items-center rounded-xl bg-tinte px-4 font-semibold text-grund">Inventur „{offen.name}“ läuft – weiterzählen</Link>}
       <ul className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
         {kacheln.map((k) => (

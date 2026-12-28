@@ -3,6 +3,8 @@ import { Preferences } from '@capacitor/preferences';
 import { createClient } from '@supabase/supabase-js';
 
 export const istApp = Capacitor.isNativePlatform();
+/** Vorschau ohne Server (npm run build:demo). Im normalen Bau immer false, der Demo-Code fällt dann weg. */
+export const istDemo = import.meta.env.MODE === 'demo';
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_KEY as string | undefined;
 export const eingerichtet = !!url && !!key && !url.includes('DEIN-PROJEKT') && !key.includes('DEIN_');

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run src",
     "sync": "npm run build && cap sync",
+    "build:demo": "vite build --config vite.demo.config.ts",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios",
     "test:server": "vitest run tests/server.test.ts"

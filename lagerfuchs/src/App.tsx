@@ -1,12 +1,13 @@
 import { App as Native } from '@capacitor/app';
 import { Component, type ReactNode, useEffect, useState } from 'react';
-import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { HashRouter, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Layout } from './components/Layout';
 import { Knopf, Leer, Meldungen, knopf } from './components/ui';
 import { AnmeldungAnbieter, LagerAnbieter, useAnmeldung } from './lib/kontext';
 import { melde } from './lib/meldung';
-import { deutsch, eingerichtet, istApp, istPasswortLink, linkFehler } from './lib/supabase';
+import { deutsch, eingerichtet, istApp, istDemo, istPasswortLink, linkFehler } from './lib/supabase';
+import { DemoEnde } from './demo/teile';
 import { ArtikelDetail } from './pages/ArtikelDetail';
 import { ArtikelForm } from './pages/ArtikelForm';
 import { ArtikelSeite } from './pages/ArtikelListe';
@@ -41,6 +42,7 @@ function Seiten() {
 
   if (pathname === '/datenschutz') return <Datenschutz />;
   if (!bereit) return null;
+  if (!konto && istDemo) return <Huelle titel="Abgemeldet"><DemoEnde /></Huelle>;
   if (!konto) return <Routes><Route path="/einladung/:token" element={<EinladungSeite ohneKonto />} /><Route path="*" element={<Anmelden />} /></Routes>;
   if (passwort) return <NeuesPasswort fertig={() => { setPasswort(false); nav('/', { replace: true }); }} />;
   return (
@@ -74,6 +76,8 @@ function Seiten() {
   );
 }
 
+const Router = istDemo ? MemoryRouter : HashRouter;
+
 function NeueVersion() {
   const { needRefresh: [da], updateServiceWorker } = useRegisterSW();
   if (!da) return null;
@@ -93,7 +97,7 @@ export function App() {
     <Auffangen>
       <Meldungen />
       {!istApp && <NeueVersion />}
-      <HashRouter>{eingerichtet ? <AnmeldungAnbieter><Seiten /></AnmeldungAnbieter> : <NichtEingerichtet />}</HashRouter>
+      <Router>{eingerichtet ? <AnmeldungAnbieter><Seiten /></AnmeldungAnbieter> : <NichtEingerichtet />}</Router>
     </Auffangen>
   );
 }

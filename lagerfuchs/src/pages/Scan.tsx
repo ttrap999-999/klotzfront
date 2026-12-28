@@ -1,6 +1,7 @@
 import { Camera, Keyboard, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { DemoCodes } from '../demo/teile';
 import { ArtikelTafel } from '../components/Buchen';
 import { Kamera, ScanFenster } from '../components/Kamera';
 import { Knopf, Kopf, Symbol, knopf, useBreit } from '../components/ui';
@@ -11,7 +12,7 @@ import { mitVorzeichen, zahl } from '../lib/format';
 import { useLager } from '../lib/kontext';
 import { melde } from '../lib/meldung';
 import { empfange, leseCode, signal } from '../lib/scan';
-import { istApp, text } from '../lib/supabase';
+import { istApp, istDemo, text } from '../lib/supabase';
 
 interface Eintrag { key: string; artikelId?: string; code?: string; buchungen: Buchung[] }
 
@@ -124,6 +125,7 @@ export function ScanSeite() {
         <div className="grid grid-cols-2 items-start gap-6">
           <div className="space-y-4">
             {modus}
+            {istDemo && <DemoCodes />}
             <Tippen onCode={verarbeite} auto />
             {webcam ? (
               <><Kamera onCode={(c) => void verarbeite(c)} className="aspect-video rounded-xl" /><Knopf art="neben" className="w-full" onClick={() => setWebcam(false)}>Webcam ausschalten</Knopf></>
@@ -135,7 +137,7 @@ export function ScanSeite() {
     );
   return (
     <ScanFenster titel="Scannen" zu={() => nav('/')} onCode={(c) => void verarbeite(c)}>
-      <div className="space-y-3 p-3">{ergebnis}{modus}<TippenKlappe onCode={verarbeite} /></div>
+      <div className="space-y-3 p-3">{ergebnis}{modus}{istDemo && <DemoCodes />}<TippenKlappe onCode={verarbeite} /></div>
     </ScanFenster>
   );
 }

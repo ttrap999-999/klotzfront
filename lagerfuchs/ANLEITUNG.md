@@ -146,6 +146,7 @@ In Xcode:
 
 ```bash
 npm run dev           # lokal starten
+npm run build:demo    # Vorschau mit Beispieldaten ohne Server → dist-demo/index.html
 npm test              # Tests für Logik und Offline-Abgleich
 npx supabase start    # lokales Supabase (braucht Docker)
 npm run test:server   # prüft Zugriffsregeln, Buchungen und Echtzeit dagegen
