@@ -36,3 +36,11 @@ d=30; t=z(d); x=band(rng.standard_normal(len(t)),90,600)*wackel(d,.35,.8)+.4*ban
 d=30; t=z(d); x=sum(np.sin(2*np.pi*f*t+i)*wackel(d,.2,.7) for i,f in enumerate((36.7,38.9,55,58.3,73)))*.3
 for i in range(13): a=int(rng.uniform(.5,28)*SR); u=z(.25); x[a:a+len(u)]+=np.sin(2*np.pi*(rng.uniform(900,1700)*u+500*u**2))*np.exp(-30*u)*.5
 sichern('S_Tiefe',hall(x,2,.35)[:len(t)],.5,1.5)
+d=4.5; t=z(d); x=rausch(d,400,3400)*wackel(d,6,.8)*.5+np.sin(2*np.pi*(1200+500*np.sin(2*np.pi*.9*t))*t)*.05
+for k in range(9): a=int((.4+k*.38)*SR); u=z(.22); q=formant(stimme((95+rng.uniform(-12,22))*np.ones(len(u)),.35),((620,1),(1400,.8),(2500,.6)))*np.sin(np.pi*u/.22); x[a:a+len(q)]+=q/np.abs(q).max()*.55
+sichern('S_Funk',band(np.tanh(2*x),350,3200),.6)
+t=z(2.4); x=np.zeros(len(t))
+for o in(.05,.62,1.19): u=z(.5); q=np.sin(2*np.pi*(95*u+6*(1-np.exp(-40*u))))*np.exp(-20*u)+rausch(.5,150,1800)*np.exp(-55*u)*.7; a=int(o*SR); x[a:a+len(q)]+=q
+sichern('S_Klopfen',hall(x,1.1,.25))
+t=z(3.4); x=sum(np.sin(2*np.pi*f*t+i)*np.exp(-(.9+.35*i)*t)/(1+.4*i) for i,f in enumerate((83,131,214,337,521,760)))+rausch(3.4,900,6000)*np.exp(-9*t)*.6+formant(rausch(3.4,200,5000),((700,1),(1500,.6)))*huell(t,.5,1.2)*wackel(3.4,18,.6)*.4; sichern('S_Metall',hall(np.tanh(1.5*x),2.2,.4),.8)
+d=1.7; t=z(d); f=2350+130*np.sign(np.sin(2*np.pi*31*t)); p=2*np.pi*np.cumsum(f)/SR; x=(np.sin(p)+.3*np.sin(2*p)+.12*rausch(d,1500,6000))*huell(t,.03,.25)*(.55+.45*np.sin(2*np.pi*31*t)); sichern('S_Pfeife',hall(x,3,.55),.6)

@@ -2,7 +2,7 @@
 Orte, Figuren-Positionen und Reihenfolge entsprechen dem Verse-Code."""
 from orte import *
 import time
-FPS=12; ZIEL=os.environ['FILM']; W=sys.argv[1]; TEIL,TEILE=int(sys.argv[2]),int(sys.argv[3]); B_,H_=640,360
+FPS=int(os.environ.get('FPS','12')); ZIEL=os.environ['FILM']; W=sys.argv[1]; TEIL,TEILE=int(sys.argv[2]),int(sys.argv[3]); B_,H_=map(int,os.environ.get('GR','640x360').split('x'))
 S_=bpy.context.scene; hin=V((0,0,-60))
 def glatt(t): t=max(0,min(1,t)); return t*t*(3-2*t)
 def pfad(p,t):
@@ -29,7 +29,7 @@ def taschenlampe(w=140,winkel=46):
     def folge(M,an=1,zitter=0): o.matrix_world=M@Matrix.Translation((.17,-.135,-.36))@Matrix.Rotation(.10,4,'Y'); l.matrix_world=M@Matrix.Translation((.17,-.10,-.46))@Matrix.Rotation(-.02,4,'Y'); l.data.energy=w*an
     return folge
 def feuerspiel(t):
-    for i,o in enumerate(FX): o.scale=(1+.07*math.sin(t*11+i),1+.07*math.cos(t*13+i*2),1+.16*math.sin(t*9+i*3)+.08*math.sin(t*23+i))
+    flammen_zeit(int(t*24))
     for i,(l,e) in enumerate(FL): l.data.energy=e*(1+.18*math.sin(t*12+i*2)+.12*math.sin(t*29+i))
 mat('Taste',None,(.05,.5,.6),e=2)
 exp_=.8; welt=(0,0,0); FX=[]; FL=[]
@@ -53,6 +53,19 @@ if W=='wald':
         feuerspiel(t); x,y,_=pfad([(a,(*p,0)) for a,p in P],t); tief=-1.1*(1-glatt(t/1.8)); z=pfad([(0,(3,.8,.9)),(3,(4,.9,1.3)),(6,(11,-1.0,1.0)),(8.4,(13.5,1.6,.1)),(10.6,(13.5,1.6,.05)),(11.4,(16.5,5.2,1.4)),(13.0,(16.5,5.2,1.4)),(14.5,(20,.6,1.4)),(21,(26,.4,1.5))],t)
         setze(f,(16.5,5.2,boden_hoehe(16.5,5.2)),3.97) if 11<t<12.7 else weg_(f); setze(m,(21.5,.4,.45),pi) if 14<t<16.4 else weg_(m)
         geh=1 if 1.8<t<9.6 or t>13.4 else .15; M=blick((x,y,e(x,y)+tief),z,.5*(1-glatt(t/1.6)),geh,t); lampe_(M,0 if t<1.9 or (2.0<t<2.1) else 1)
+if W=='feuer':
+    D=4.0; wrack(); FL=[(o,o.data.energy) for o in S_.objects if o.type=='LIGHT' and o.data.type=='POINT']; licht('SUN',(0,0,20),.55,(.50,.68,1),.08,(9,6,0)); nebel(.022,(.55,.68,.82),(8,0,8),(90,80,22),.3); welt=(.022,.034,.050); lampe_=taschenlampe(120)
+    def bildzeit(t): feuerspiel(t); lampe_(blick(pfad([(0,(-1.6,-2.6,1.45)),(4,(1.0,-2.7,1.35))],t),pfad([(0,(4.2,1.2,1.0)),(4,(4.4,.8,.8))],t),0,1,t))
+if W=='schreck2':
+    D=9.4; hoehle(); a=gruppe(mia(True,0)); g=gruppe(wesen('greift')); nebel(.022,(.62,.82,.78),(0,0,6),(30,30,18),.4); K=[licht('SPOT',(0,0,19),42000,(.62,.90,.86),.5,(0,0,0),26,.5),licht('AREA',(0,0,10.5),700,(.35,.62,.62),7,(0,0,0)),licht('AREA',(8,0,3),260,(.25,.5,.5),5,(0,0,5))]; E0=[(l,l.data.energy) for l in K]; lampe_=taschenlampe(70,48); exp_=.7; gs=licht('POINT',(0,0,0),0,(.8,.95,1),.05); P0=V((-3.7,.25,1.92))
+    def bildzeit(t):
+        fl=1.5<t<2.5 and int(t*7)%2==0; aus=fl or 2.5<=t<3.4 or 6.0<=t<6.9 or t>=8.1; s=6.9<=t<8.1; nah=glatt((t-6.9)/.14)
+        for l,e in E0: l.data.energy=e*(.02 if aus else .25 if s else 1)
+        weg_(a) if t>=2.5 else setze(a,(-.02,.48,1.63),pi); w=V([(.05 if s else 0)*noise.noise(V((t*14,k_,3))) for k_ in range(3)])
+        zi=pfad([(0,(0,.45,2.1)),(3.5,(0,.45,2.0)),(4.3,(0,2.6,2.3)),(5.2,(0,-2.2,2.2)),(5.9,(0,.2,2.0))],t)
+        if s: r_=(zi-P0).normalized(); r_.z=0; r_.normalize(); setze(g,P0+r_*(1.22-.42*nah)-V((0,0,2.13)),math.atan2(r_.y,r_.x)+pi+.12*math.sin(t*30),.10); zi=P0+r_+V((0,0,.04)); gs.location=P0+V((0,0,.12)); gs.data.energy=5
+        else: weg_(g); gs.data.energy=0
+        lampe_(blick(P0+w,zi,.10*math.sin(t*26)*(1 if s else 0),.15,t),0 if t>=8.1 else .5 if s else .25 if aus else 1); cd.lens=22
 if W=='stollen':
     D=17.5; m=stollen(); f=gruppe(wesen('steht'),.86); g=gruppe(wesen('greift')); nebel(.020,(.70,.78,.70),(11,0,1.5),(24,9,6),.3); lampe_=taschenlampe(300,50); mitte=lambda x:V((x,m(x),0))
     L=[lampe((x,m(x)+s,.17),True,24) for x,s in((2.7,-.75),(8.5,.8),(15.2,-.8))]; PL=[o for o in S_.objects if o.type=='LIGHT' and o.data.type=='POINT']; hinten=licht('AREA',(16,m(16),2.1),40,(.35,.65,.60),.6,(13,m(13),1.2)); gl=MAT['Lampenglas'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; gs=licht('POINT',(0,0,0),0,(.8,.95,1),.05)

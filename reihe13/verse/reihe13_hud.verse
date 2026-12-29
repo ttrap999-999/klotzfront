@@ -13,13 +13,19 @@ reihe13_hud := class:
     ZeileText:text_block = text_block{DefaultTextColor := NamedColors.White, DefaultJustification := text_justification.Center}
     ZeileGross:text_block = text_block{DefaultTextColor := NamedColors.Red, DefaultJustification := text_justification.Center}
 
+    Papier:color_block = color_block{DefaultColor := NamedColors.Black, DefaultOpacity := 0.8, DefaultDesiredSize := vector2{X := 900.0, Y := 420.0}}
+    ZeileZettel:text_block = text_block{DefaultTextColor := NamedColors.White, DefaultJustification := text_justification.Center}
+
     var Deckung:float = 0.0
     var TextNummer:int = 0
+    var ZettelNummer:int = 0
 
     Anzeigen(Spieler:player):void =
         Schwarz.SetVisibility(widget_visibility.Collapsed)
         ZeileText.SetVisibility(widget_visibility.Collapsed)
         ZeileGross.SetVisibility(widget_visibility.Collapsed)
+        Papier.SetVisibility(widget_visibility.Collapsed)
+        ZeileZettel.SetVisibility(widget_visibility.Collapsed)
         Null:vector2 = vector2{X := 0.0, Y := 0.0}
         Eins:vector2 = vector2{X := 1.0, Y := 1.0}
         LinksOben:vector2 = vector2{X := 0.03, Y := 0.30}
@@ -54,6 +60,20 @@ reihe13_hud := class:
                     SizeToContent := true
                     ZOrder := 3
                     Widget := ZeileGross
+                canvas_slot:
+                    Anchors := anchors{Minimum := Mitte, Maximum := Mitte}
+                    Offsets := Kein
+                    Alignment := vector2{X := 0.5, Y := 0.5}
+                    SizeToContent := true
+                    ZOrder := 4
+                    Widget := Papier
+                canvas_slot:
+                    Anchors := anchors{Minimum := Mitte, Maximum := Mitte}
+                    Offsets := Kein
+                    Alignment := vector2{X := 0.5, Y := 0.5}
+                    SizeToContent := true
+                    ZOrder := 5
+                    Widget := ZeileZettel
         if (UI := GetPlayerUI[Spieler]):
             UI.AddWidget(Flaeche)
 
@@ -77,6 +97,20 @@ reihe13_hud := class:
         Sleep(Dauer)
         if (Nummer = TextNummer):
             ZeileText.SetVisibility(widget_visibility.Collapsed)
+
+    # Zettel oder Bildschirm gross in der Mitte. Zeilen mit \n trennen.
+    Zettel(Inhalt:string, Dauer:float):void =
+        set ZettelNummer += 1
+        ZeileZettel.SetText(R13Text(Inhalt))
+        ZeileZettel.SetVisibility(widget_visibility.Visible)
+        Papier.SetVisibility(widget_visibility.Visible)
+        spawn{ZettelAus(ZettelNummer, Dauer)}
+
+    ZettelAus(Nummer:int, Dauer:float)<suspends>:void =
+        Sleep(Dauer)
+        if (Nummer = ZettelNummer):
+            ZeileZettel.SetVisibility(widget_visibility.Collapsed)
+            Papier.SetVisibility(widget_visibility.Collapsed)
 
     SetzeSchwarz(Wert:float):void =
         set Deckung = Wert

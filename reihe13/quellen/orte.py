@@ -1,5 +1,6 @@
 from flugzeug import *
 import flugzeug
+from modelle import *
 mat('Aussenhaut','Blech',(1.1,1.12,1.15),kachel=1.6,r=.42); mat('Streifen',None,(.32,.05,.03),r=.45); mat('Spant',None,(.16,.18,.13),r=.6,m=.3); mat('Rinde','Rinde',(.8,.8,.8),kachel=.8); mat('Waldboden','Waldboden',kachel=2.2,nor=1.4); mat('Brand','Brand',kachel=2.2,nor=1.4); mat('Ast',None,(.018,.016,.014),r=.9); mat('Nadeln',None,(.016,.026,.018),r=.85)
 mat('Fels','Fels',(.9,.9,.9),kachel=2.6,nor=1.6); mat('Klippe','Klippe',kachel=3.2,nor=1.6); mat('Matsch','Matsch',kachel=2,nor=1.3); mat('Bretter','Bretter',(.8,.75,.7),kachel=1.1,nor=1.4); mat('Rost','Rost',kachel=.9,nor=1.2); mat('Beton','Beton',kachel=2.4,nor=1.3); mat('Betonboden','Betonboden',kachel=2.4,nor=1.2,r=.35)
 mat('Feuer',None,(1,.13,.008),e=2.2); mat('Kern',None,(1,.30,.03),e=5); mat('Lampenglas',None,(1,.50,.12),e=16); mat('Kaltlicht',None,(.75,.92,1),e=14); mat('Glut',None,(1,.12,.01),e=3); mat('Fensterloch',None,(.004,.004,.005),r=.3)
@@ -14,12 +15,34 @@ def fels(name,g=1,m='Fels',seed=0,eck=.35,teil=4):
     b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=teil,radius=1); s=V((seed*7.3,seed*3.1,0))
     for v in b.verts: n=v.co.normalized(); c=noise.cell_vector(n*1.6+s); v.co=n*g*(1+eck*noise.noise(n*1.3+s)+eck*.55*(noise.voronoi(n*2.2+s)[0][0]-.4)+.05*fr(n*6+s))
     return neu(name,b,m)
+mat('Flamme',None,(1,.30,.03),e=5)
+def flammen_shader():
+    """Vorschau in Blender: spielt T_Flamme (8x8 Bilder) ab. In UEFN macht das der Flipbook-Knoten."""
+    a=MAT['Flamme']; t=a.node_tree; t.nodes.clear(); N=t.nodes.new; L=t.links.new
+    def r(op,x,y=None):
+        n=N('ShaderNodeMath'); n.operation=op
+        for k,q in enumerate((x,y)):
+            if q is None: continue
+            if isinstance(q,(int,float)): n.inputs[k].default_value=q
+            else: L(q,n.inputs[k])
+        return n.outputs[0]
+    z=N('ShaderNodeValue'); z.name='Zeit'; oi=N('ShaderNodeObjectInfo'); b=r('FLOOR',r('MODULO',r('ADD',z.outputs[0],r('MULTIPLY',oi.outputs['Random'],64)),64)); uv=N('ShaderNodeSeparateXYZ'); L(N('ShaderNodeTexCoord').outputs['UV'],uv.inputs[0])
+    sp=r('MODULO',b,8); ze=r('FLOOR',r('DIVIDE',b,8)); kl=lambda q:r('MINIMUM',r('MAXIMUM',q,.01),.99)
+    co=N('ShaderNodeCombineXYZ'); L(r('DIVIDE',r('ADD',sp,kl(uv.outputs[0])),8),co.inputs[0]); L(r('DIVIDE',r('ADD',r('SUBTRACT',7,ze),kl(uv.outputs[1])),8),co.inputs[1])
+    im=N('ShaderNodeTexImage'); im.image=bpy.data.images.load(TEXD+'/T_Flamme.png',check_existing=True); L(co.outputs[0],im.inputs[0]); e=N('ShaderNodeEmission'); e.inputs[1].default_value=2.3; hs=N('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=1.25; L(im.outputs[0],hs.inputs['Color']); L(hs.outputs[0],e.inputs[0])
+    mi=N('ShaderNodeMixShader'); L(im.outputs[1],mi.inputs[0]); L(N('ShaderNodeBsdfTransparent').outputs[0],mi.inputs[1]); L(e.outputs[0],mi.inputs[2]); L(mi.outputs[0],N('ShaderNodeOutputMaterial').inputs[0])
+flammen_shader()
+def flammen_zeit(bild_): MAT['Flamme'].node_tree.nodes['Zeit'].outputs[0].default_value=bild_
 def feuer(ort,h=1,n=7,w=300):
-    t=[]
-    for i in range(n*3):                      # viele duenne, zuengelnde Flammen
-        w_=rr(0,2*pi); a=rr(0,.55)*h; x,y=a*math.cos(w_),a*math.sin(w_); l=h*rr(.35,1.15)*(1-.5*a/h); r=h*rr(.03,.075); q=rr(0,9)
-        t.append(rohr('F',[(x*(1-.6*f)+.09*math.sin(q+f*7)*f*h,y*(1-.6*f)+.09*math.sin(q*2+f*6)*f*h,l*f) for f in[k/9 for k in range(10)]],[r*(.7+.6*math.sin(pi*min(1,k/9*1.6)))*(1-k/9)**.8+.001 for k in range(10)],'Kern' if i%4==0 else 'Feuer',7,False))
-    o=verbinde('FX_Feuer',t); o.location=ort; licht('POINT',(ort[0],ort[1],ort[2]+h*.8),w,(1,.30,.06),.35*h); return o
+    """Mehrere gekreuzte Flaechen mit der Flammen-Animation, dazu Glut und verkohltes Holz"""
+    for i in range(max(3,n//2)):
+        g=h*(1.75 if i==0 else rr(.9,1.4)); b=bmesh.new(); u=b.loops.layers.uv.new('UV')
+        for k in range(3):
+            c,s=math.cos(k*pi/3)*g/2,math.sin(k*pi/3)*g/2; f=b.faces.new([b.verts.new(q) for q in((-c,-s,0),(c,s,0),(c,s,g),(-c,-s,g))])
+            for l,q in zip(f.loops,((0,0),(1,0),(1,1),(0,1))): l[u].uv=q
+        o=neu('FX_Feuer',b,'Flamme',True,False); a,q=rr(0,2*pi),(0 if i==0 else rr(.15,.45)*h); o.location=(ort[0]+q*math.cos(a),ort[1]+q*math.sin(a),ort[2]-.07*g); o.rotation_euler=(0,0,rr(0,1)); o.visible_shadow=False
+    for i in range(9): a=rr(0,2*pi); q=rr(.05,.5)*h; o=kasten('Holz',(rr(.35,.8)*h,.07*h+.02,.07*h+.02),'Ast' if i%3 else 'Glut',(ort[0]+q*math.cos(a),ort[1]+q*math.sin(a),ort[2]+.05*h),(rr(-.3,.3),rr(-.35,.35),rr(0,6)),.01,1)
+    licht('POINT',(ort[0],ort[1],ort[2]+h*.7),w,(1,.33,.07),.30*h)
 def baum(h=11,seed=0):
     """Verbrannte Fichte: Stamm und haengende, duerre Aeste"""
     r=random.Random(seed); bx,by=r.uniform(-.5,.5),r.uniform(-.5,.5); st=[(bx*(i/10)**2,by*(i/10)**2,h*i/10-.4) for i in range(11)]; t=[rohr('Stamm',st,[.24*(h/11)*(1-i/11.5)+(.10 if i==0 else 0) for i in range(11)],'Rinde',12)]
@@ -48,6 +71,9 @@ def rumpf():
             t.append(rohr('Rahmen',[(x+a,s*(R+.012-.045*max(0,(b+.16))*1.1),z+b) for a,b in oval(.13,.18,24)+oval(.13,.18,24)[:2]],.014,'Aussenhaut',6)); t.append(kasten('Fenster',(.23,.03,.32),'Fensterloch',(x,s*(R-.018),z),(-s*.09,0,0),.012,2))
         for b0,b1,m in((.52,.66,'Streifen'),): t.append(gitter('Streifen',10,3,lambda u,v,s=s:(.55+u*6.3,s*(R+.008)*math.cos(b0+(b1-b0)*v),zc+(R+.008)*math.sin(b0+(b1-b0)*v)),'Streifen'))
     t.append(kasten('Kabinenboden',(6.4,3.5,.06),'Teppich',(3.7,0,.02),f=0)); return verbinde('SM_Wrack_Rumpf',t)
+def wegweiser():
+    z=boden_hoehe(-8.6,1.3); t=[rohr('Pfahl',[(-8.6,1.3,z-.3),(-8.6,1.3,z+1.9)],.055,'Rinde',8),kasten('Brett',(.05,1.25,.26),'Bretter',(-8.54,1.3,z+1.55),(.06,0,0),.01,1),schrift('FORSTHAUS',.17,(-8.50,1.3,z+1.55),(pi/2,0,pi/2),'Tuch')]
+    verbinde('SM_Wald_Wegweiser',t); lampe((-8.6,.75,z+.02),True,30)
 def wrack():
     gitter('SM_Wald_Boden',150,150,lambda u,v:((u-.5)*70,(v-.5)*70,boden_hoehe((u-.5)*70,(v-.5)*70)),'Waldboden')
     gitter('SM_Wald_Brandfleck',60,60,lambda u,v:(3+math.cos(2*pi*u)*v*7*(1+.2*math.sin(u*19)),1+math.sin(2*pi*u)*v*6*(1+.2*math.sin(u*19)),boden_hoehe(3+math.cos(2*pi*u)*v*7*(1+.2*math.sin(u*19)),1+math.sin(2*pi*u)*v*6*(1+.2*math.sin(u*19)))+.035-v**8*.12),'Brand')
@@ -64,7 +90,8 @@ def wrack():
         x,y=rr(-9,30),rr(-20,20)
         if abs(y-.4)<5.5+max(0,x)*.05 and x<17 or abs(y-.4)<3.5 and x<30: continue
         n+=1; kopie(bs[n%3],(x,y,boden_hoehe(x,y)-.1),(rr(-.05,.05),rr(-.05,.05),rr(0,6)),rr(.8,1.25))
-    [setattr(b_,'location',(60+i*5,0,0)) for i,b_ in enumerate(bs)]
+    [setattr(b_,'location',(60+i*5,0,0)) for i,b_ in enumerate(bs)]; unterholz([(-7,6.2),(4.5,-7.4),(10,8.4),(17.5,-4.4),(-3,-7.2),(15.5,6.6),(7.5,9.6),(-9.5,-4.6)],boden_hoehe,1)
+    for x,y,s,d in((22.2,-3.4,1.3,.3),(21.6,4.6,1.5,2.0),(23.4,5.2,1.7,4.0),(23.2,-4.6,1.8,1.0)): ph('namaqualand_boulder_04',(x,y,boden_hoehe(x,y)-.35),d,s)
     # Stolleneingang bei x = 23
     t=[]
     for i in range(64):
@@ -74,6 +101,16 @@ def wrack():
     t+=[kasten('Kappe',(.28,3.2,.28),'Bretter',(23.0,.4,z+2.55),(.03,0,0),.02,2),kasten('Schild',(.05,1.0,.42),'Bretter',(22.84,.4,z+2.55),(-.06,0,0),.01,1),schrift('13',.34,(22.80,.4,z+2.55),(pi/2,0,-pi/2),'Streifen'),kasten('Dunkel',(.1,8,5),'Ast',(27.6,.4,z+1.6),f=0)]
     verbinde('SM_Wald_Eingang',t); licht('POINT',(24.6,1.5,z+.5),16,(1,.40,.12),.15)
     for p,h,w in(((3.6,.9),1.1,120),((7.6,-1.2),.8,60),((10.8,6.4),1.9,260),((.6,4.6),.55,26),((12.6,-4.6),1.1,90)): feuer((*p,boden_hoehe(*p)),h,9,w)
+    wegweiser()
+def unterholz(P,h,seed=0):
+    """Stuempfe, Staemme, Aeste, Farne und Moosfelsen von Poly Haven rund um feste Punkte"""
+    r=random.Random(seed); st=[ph_teil('rock_moss_set_01',a,b,'PH_Moosfels') for a,b in(((-9,-1.4),(-9,0)),((-1.4,1.4),(0,9)))]
+    for i,(x,y) in enumerate(P):
+        u=lambda k=1.4:(x+r.uniform(-k,k),y+r.uniform(-k,k))
+        a=u(.3); ph(('tree_stump_01','dead_tree_trunk')[i%2],(*a,h(*a)-.05),r.uniform(0,6),r.uniform(.8,1.2) if i%2==0 else 1.5)
+        for _ in range(2): a=u(); ph('dry_branches_medium_01',(*a,h(*a)-.02),r.uniform(0,6),r.uniform(1,1.6))
+        for _ in range(2): a=u(); ph('fern_02',(*a,h(*a)-.03),r.uniform(0,6),r.uniform(.7,1.1))
+        a=u(1.8); kopie(st[i%2],(*a,h(*a)-.15),(0,0,r.uniform(0,6)),r.uniform(.45,.8))
 KO={}
 def koffer(ort,dreh=(0,0,0),i=0,s=None):
     v=i%5
@@ -81,6 +118,8 @@ def koffer(ort,dreh=(0,0,0),i=0,s=None):
         g=((.70,.24,.46),(.58,.20,.40),(.80,.28,.52),(.50,.18,.36),(.64,.22,.44))[v]; t=[kasten('K',g,f'Koffer{v}',(0,0,g[2]/2),(0,0,0),.035,3)]
         for x in(-.32,.32): t.append(kasten('Band',(.045,g[1]+.012,g[2]+.012),'Spant' if v%2 else 'Koffer0',(x*g[0]*1.0,0,g[2]/2),(0,0,0),.02,2))
         t.append(kasten('Naht',(g[0]+.008,.010,g[2]+.008),'PlastikDunkel',(0,0,g[2]/2),(0,0,0),.03,2)); t.append(rohr('Griff',[(-.07,0,g[2]),(-.06,0,g[2]+.045),(.06,0,g[2]+.045),(.07,0,g[2])],.012,'PlastikDunkel',6))
+        if v in(1,3):                         # echte Fotokoffer von Poly Haven dazwischen
+            [bpy.data.objects.remove(q) for q in t]; KO[v]=ph_teil('vintage_suitcase',(-9,0) if v==1 else (0,9),name=f'SM_Koffer_{v}',tris=420); return koffer(ort,dreh,i,s)
         for x in(-.2,.2): t.append(kasten('Schloss',(.05,.012,.035),'Chrom',(x*g[0]*2*.6,-g[1]/2-.004,g[2]*.93),(0,0,0),.004,1))
         t.append(kasten('Anhaenger',(.05,.004,.09),'Papier',(.09,-g[1]/2-.012,g[2]-.05),(.1,.2,0),.002,1)); KO[v]=verbinde(f'SM_Koffer_{v}',t); KO[v].location=(0,0,-50)
     return kopie(KO[v],ort,dreh,s or rr(.9,1.12))
@@ -97,12 +136,13 @@ def stollen(l=22,windung=1):
         for j in range(3): t.append(kasten('Verzug',(2.5,rr(.14,.22),.035),'Bretter',(x+1.2,y+(j-1)*.6+rr(-.1,.1),2.44+rr(-.03,.03)),(rr(-.1,.1),rr(-.03,.03),rr(-.05,.05)),.006,1))
     for i in range(int(l/.62)): x=.3+i*.62; t.append(kasten('Bohle',(rr(.20,.30),1.7,.05),'Bretter',(x,m(x)+rr(-.12,.12),.13+rr(-.02,.03)),(rr(-.05,.05),rr(-.04,.04),rr(-.25,.25)),.008,1))
     for i in range(14): o=fels('Stein',rr(.12,.42),'Fels',i,teil=3); x=rr(.5,l-1); o.location=(x,m(x)+(1.25+rr(0,.3))*R_.choice((-1,1)),.12); t.append(o)
-    verbinde('SM_Stollen_Holz',t); return m
+    verbinde('SM_Stollen_Holz',t)
+    for i,x,s,d,k in(('picke_dirty_01',4.4,1.2,.4,(-.28,0)),('rusted_spade_01',11.3,-1.2,2.8,(.25,0)),('wooden_crate_01',13.2,1.15,.3,(0,0)),('barrel_03',17.2,1.1,0,(0,0)),('old_gas_mask',10.2,1.1,.4,(1.45,0)),('street_rat',6.1,-.9,1.0,(0,0))): ph(i,(x,m(x)+s,.14),d,1.5 if i=='street_rat' else 1,k)
+    return m
 def lampe(ort,an=True,w=45):
-    t=[rohr('Fuss',[(0,0,0),(0,0,.045)],.085,'Rost',16),rohr('Glas',[(0,0,.05),(0,0,.09),(0,0,.17),(0,0,.21)],[.045,.062,.058,.035],'Lampenglas' if an else 'Nachtglas',16),rohr('Haube',[(0,0,.21),(0,0,.24),(0,0,.29)],[.075,.06,.03],'Rost',16),rohr('Buegel',[(-.085,0,.03),(-.10,0,.20),(-.07,0,.33),(0,0,.38),(.07,0,.33),(.10,0,.20),(.085,0,.03)],.006,'Rost',6)]
-    for w_ in range(4): c,s=math.cos(w_*pi/2+.7)*.07,math.sin(w_*pi/2+.7)*.07; t.append(rohr('Stab',[(c,s,.05),(c,s,.21)],.004,'Rost',4))
-    o=verbinde('SM_Lampe',t); o.location=ort
-    if an: licht('POINT',(ort[0],ort[1],ort[2]+.13),w,(1,.42,.10),.05).data.use_shadow=True; MAT['Lampenglas']
+    o=ph('Lantern_01',ort,(ort[0]*7+ort[1]*3)%6,1.35); o.name='PH_Lantern_01'
+    if an: rohr('SM_Lampenlicht',[(ort[0],ort[1],ort[2]+z) for z in(.135,.16,.20,.225)],[.012,.030,.026,.008],'Lampenglas',10)
+    if an: licht('POINT',(ort[0],ort[1],ort[2]+.13),w,(1,.42,.10),.05).data.use_shadow=False
     return o
 def regal(l=4.8,h=3.4,fuell=1,seed=0):
     r=random.Random(seed); t=[]
@@ -129,6 +169,7 @@ def kofferhalle():
                     q+=rr(.72,.95)
     for i in range(26): koffer((rr(3,23),(1 if i%2 else -1)*(rr(1.15,1.75) if i%3 else rr(5.0,5.4)),.0),(R_.choice((0,-pi/2)),0,rr(0,6)),i)
     for i in range(30): x,y=rr(1,25),rr(-2,2); kasten('Papier',(.21,.297,.002),'Papier',(x,y,.004+i*.0001),(0,0,rr(0,6)),0)
+    for i,x,y,z,d in(('hand_truck',.5,-2.6,0,1.6),('cardboard_box_01',.35,3.0,0,.1),('cardboard_box_01',.35,2.45,0,1.6),('security_camera_01',25.6,3.2,3.4,-pi/2),('street_rat',8.0,.9,0,2)): ph(i,(x,y,z),d,1.5 if i=='street_rat' else 1)
     for i in range(5):
         x=3.5+i*4.7; kasten('SM_Halle_Leuchte',(1.5,.26,.09),'Rost',(x,0,Hh-1.05),(0,0,0),.02,2); kasten('Roehre',(1.35,.05,.03),'Kaltlicht' if i in(1,3) else 'Tuch',(x,0,Hh-1.11),(0,0,0),.01,2)
         for s in(-.6,.6): rohr('Kette',[(x+s,0,Hh-1.0),(x+s,0,Hh)],.008,'Rost',4)

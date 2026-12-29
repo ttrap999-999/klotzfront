@@ -14,6 +14,56 @@ Knopf_6_Liste,Button,6,-30260,135,0
 Knopf_7_Kasten,Button,2590,-30230,125,180
 Knopf_8_Loslassen,Button,-270,-40100,115,180
 Knopf_9_Mitnehmen,Button,-270,-39900,115,180
+Knopf_10_Kanister,Button,-300,-50560,45,180
+Knopf_11_Kanister,Button,1160,-49240,45,270
+Knopf_12_Generator,Button,415,-50895,75,90
+Knopf_13_Funk,Button,260,-49780,115,270
+Knopf_14_Tagebuch,Button,300,-50100,110,180
+Knopf_15_Tagebuch,Button,620,-50930,100,180
+Knopf_16_Tagebuch,Button,840,-50015,95,180
+Knopf_17_Schluessel,Button,770,-50240,65,90
+Knopf_18_Zeichnung,Button,520,-60600,145,90
+Knopf_19_Telefon,Button,1560,-60230,135,90
+Knopf_20_Kassette,Button,370,-59590,105,180
+Knopf_21_Dienstbuch,Button,2360,-60260,100,180
+Knopf_22_Rad_1,Button,2500,-59888,130,270
+Knopf_23_Rad_2,Button,2570,-59888,130,270
+Knopf_24_Rad_3,Button,2640,-59888,130,270
+Knopf_25_Akte,Button,1870,-59780,60,180
+Knopf_26_Ventil,Button,480,-70830,125,90
+Knopf_27_Ventil,Button,1080,-69170,125,270
+Knopf_28_Ventil,Button,1980,-70830,125,90
+Knopf_29_Aufzug,Button,2250,-70050,125,270
+Knopf_30_Koffer,Button,2490,-29330,75,180
+Knopf_31_Handy,Button,960,-9710,21,180
+Knopf_32_Flugschreiber,Button,1200,-9740,18,180
+Knopf_33_Name,Button,-270,-40000,115,180
+Knopf_34_Gitter,Button,2240,-9950,105,180
+Knopf_35_Tresor_1,Button,750,-50242,105,90
+Knopf_36_Tresor_2,Button,770,-50242,105,90
+Knopf_37_Tresor_3,Button,790,-50242,105,90
+Knopf_38_Klotz_Rot,Button,430,-60475,50,90
+Knopf_39_Klotz_Gelb,Button,500,-60475,50,90
+Knopf_40_Klotz_Blau,Button,570,-60475,50,90
+Knopf_41_Klotz_Gruen,Button,640,-60475,50,90
+Knopf_42_Computer_13A,Button,1538,-60430,115,180
+Knopf_43_Computer_13B,Button,1538,-60475,115,180
+Knopf_44_Computer_12C,Button,1538,-60520,115,180
+Knopf_45_Klingel,Button,675,-59590,100,0
+Knopf_46_Archiv_1913,Button,2270,-59745,115,90
+Knopf_47_Archiv_1931,Button,2315,-59745,115,90
+Knopf_48_Archiv_1954,Button,2360,-59745,115,90
+Knopf_49_Zettel,Button,-840,-10130,130,0
+Knopf_50_Zettel,Button,260,-50100,105,180
+Knopf_51_Laptop,Button,360,-49780,115,270
+Knopf_52_Zettel,Button,362,-19964,140,270
+Knopf_53_Zettel,Button,415,-60240,100,315
+Knopf_54_Zettel,Button,1490,-60225,115,90
+Knopf_55_Zettel,Button,470,-59630,100,270
+Knopf_56_Zettel,Button,2410,-59750,100,90
+Knopf_57_Laptop,Button,1500,-59750,110,90
+Knopf_58_Zettel,Button,25,-30195,140,0
+Knopf_59_Zettel,Button,50,-69965,140,0
 SM_Prop_Fetzen,Deko-Mesh,760,-9680,-19,320
 SM_Prop_Bordkarte,Deko-Mesh,260,-9740,-38,290
 SM_Prop_Sicherung,Deko-Mesh,530,-30595,123,0
@@ -22,12 +72,38 @@ SM_Prop_Sicherung,Deko-Mesh,1230,-29765,123,0
 SM_Prop_Liste,Deko-Mesh,3,-30290,150,0
 SM_Prop_Sicherungskasten,Deko-Mesh,2595,-30275,150,0
 SM_Prop_Tor,Prop (Tor),2600,-30000,2,0
+SM_Prop_Gitter,Prop (Tor),2295,-10040,6,0
+SM_Prop_Stahltuer,Prop (Tor),2700,-60000,1,0
+SM_Prop_Buch,Deko-Mesh,315,-50105,89,345
+SM_Prop_Buch,Deko-Mesh,615,-50975,93,0
+SM_Prop_Buch,Deko-Mesh,860,-50015,75,330
+SM_Prop_Buch,Deko-Mesh,2360,-60260,79,350
+SM_Prop_Buch,Deko-Mesh,1870,-59780,35,12
+SM_Prop_Zettel,Deko-Mesh,-849,-10130,125,0
+SM_Prop_Zettel_flach,Deko-Mesh,270,-50095,88,345
+SM_Prop_Zettel,Deko-Mesh,362,-19952,140,270
+SM_Prop_Zettel,Deko-Mesh,402,-60224,100,335
+SM_Prop_Zettel_flach,Deko-Mesh,1505,-60200,103,90
+SM_Prop_Zettel_flach,Deko-Mesh,470,-59605,80,0
+SM_Prop_Zettel_flach,Deko-Mesh,2415,-59780,80,352
+SM_Prop_Zettel,Deko-Mesh,3,-30195,145,0
+SM_Prop_Zettel,Deko-Mesh,36,-69965,145,0
+SM_Prop_Rad,Deko-Mesh,2500,-59883,130,270
+SM_Prop_Rad,Deko-Mesh,2570,-59883,130,270
+SM_Prop_Rad,Deko-Mesh,2640,-59883,130,270
+SM_Prop_Rad,Deko-Mesh,480,-70842,125,90
+SM_Prop_Rad,Deko-Mesh,1080,-69158,125,270
+SM_Prop_Rad,Deko-Mesh,1980,-70842,125,90
+SM_Prop_MiasKoffer,Deko-Mesh,2520,-29320,1,340
+SM_Prop_Handy,Deko-Mesh,960,-9710,-21,320
+SM_Prop_Flugschreiber,Deko-Mesh,1200,-9740,-24,345
 SM_Prop_Wesen_Steht,Figur (Prop),-500,3000,-500,0
 SM_Prop_Wesen_Greift,Figur (Prop),-300,3000,-500,0
 SM_Prop_Mia_Sitzt,Figur (Prop),-100,3000,-500,0
 SM_Prop_Mia_Starrt,Figur (Prop),100,3000,-500,0
 SM_Prop_Mia_Steht,Figur (Prop),300,3000,-500,0
 SM_Prop_Hase,Figur (Prop),500,3000,-500,0
+SM_Prop_Zimmertuer,Prop (Tor),700,3000,-500,0
 Flug_Kamera,Fixed Point Camera,-17,-86,120,301
 Ich_Sicht,First Person Camera,-200,600,100,0
 Taschenlampe,Item Granter,0,600,100,0
@@ -43,23 +119,52 @@ Licht_Stollen_3,"Customizable Light (Punkt, orange)",1520,-19993,40,0
 Licht_Halle_1,"Customizable Light (Punkt, kaltweiß)",350,-30000,395,0
 Licht_Halle_2,"Customizable Light (Punkt, kaltweiß)",1290,-30000,395,0
 Licht_Halle_3,"Customizable Light (Punkt, kaltweiß)",2230,-30000,395,0
+Licht_Huette_1,"Customizable Light (Punkt, warm)",300,-50020,245,0
+Licht_Huette_2,"Customizable Light (Punkt, warm)",730,-49920,245,0
+Licht_Huette_3,"Customizable Light (Punkt, warm)",440,-50900,200,0
+Licht_Kammern_1,"Customizable Light (Punkt, kaltweiß)",140,-60000,245,0
+Licht_Kammern_2,"Customizable Light (Punkt, kaltweiß)",640,-60000,245,0
+Licht_Kammern_3,"Customizable Light (Punkt, kaltweiß)",1140,-60000,245,0
+Licht_Kammern_4,"Customizable Light (Punkt, kaltweiß)",1640,-60000,245,0
+Licht_Kammern_5,"Customizable Light (Punkt, kaltweiß)",2140,-60000,245,0
+Licht_Kammern_6,"Customizable Light (Punkt, kaltweiß)",2640,-60000,245,0
+Licht_Raum_1,"Customizable Light (Punkt, warm)",520,-60380,230,0
+Licht_Raum_2,"Customizable Light (Punkt, warm)",1320,-60380,230,0
+Licht_Raum_3,"Customizable Light (Punkt, warm)",2120,-60380,230,0
+Licht_Raum_4,"Customizable Light (Punkt, warm)",520,-59620,230,0
+Licht_Raum_5,"Customizable Light (Punkt, warm)",1320,-59620,230,0
+Licht_Raum_6,"Customizable Light (Punkt, warm)",2120,-59620,230,0
+Licht_Schacht_1,"Customizable Light (Punkt, orange)",150,-69850,210,0
+Licht_Schacht_2,"Customizable Light (Punkt, orange)",750,-69550,210,0
+Licht_Schacht_3,"Customizable Light (Punkt, orange)",1350,-70450,210,0
+Licht_Schacht_4,"Customizable Light (Punkt, orange)",2250,-69850,210,0
+Licht_Schacht_5,"Customizable Light (Punkt, orange)",2250,-70150,210,0
+Licht_Haustuer,"Customizable Light (Punkt, orange)",-60,-50120,40,0
+Licht_Wegweiser,"Customizable Light (Punkt, orange)",-860,-10070,45,0
 Licht_Wrack_1,"Customizable Light (Punkt, orange)",360,-10090,82,0
 Licht_Wrack_2,"Customizable Light (Punkt, orange)",1080,-10640,116,0
 Licht_Wrack_3,"Customizable Light (Punkt, orange)",1260,-9540,101,0
 Licht_Eingang,"Customizable Light (Punkt, orange)",2520,-10040,147,0
 Licht_Strahl,"Customizable Light (Spot, türkis)",0,-40000,1500,0
-Ton_Schrei_1,Audio Player (für einen Spieler),-500,800,100,0
-Ton_Schrei_2,Audio Player (für einen Spieler),-400,800,100,0
-Ton_Schrei_3,Audio Player (für einen Spieler),-300,800,100,0
-Ton_Schrei_4,Audio Player (für einen Spieler),-200,800,100,0
-Ton_Fluestern,Audio Player (für einen Spieler),-100,800,100,0
-Ton_Herz,Audio Player (für einen Spieler),0,800,100,0
-Ton_Knarren,Audio Player (für einen Spieler),100,800,100,0
-Ton_Motor,Audio Player (für einen Spieler),200,800,100,0
-Ton_Absturz,Audio Player (für einen Spieler),300,800,100,0
-Ton_Gong,Audio Player (für einen Spieler),400,800,100,0
-Ton_Fund,Audio Player (für einen Spieler),500,800,100,0
+Ton_Schrei_1,Audio Player (für einen Spieler),-700,800,100,0
+Ton_Schrei_2,Audio Player (für einen Spieler),-600,800,100,0
+Ton_Schrei_3,Audio Player (für einen Spieler),-500,800,100,0
+Ton_Schrei_4,Audio Player (für einen Spieler),-400,800,100,0
+Ton_Fluestern,Audio Player (für einen Spieler),-300,800,100,0
+Ton_Herz,Audio Player (für einen Spieler),-200,800,100,0
+Ton_Knarren,Audio Player (für einen Spieler),-100,800,100,0
+Ton_Motor,Audio Player (für einen Spieler),0,800,100,0
+Ton_Absturz,Audio Player (für einen Spieler),100,800,100,0
+Ton_Gong,Audio Player (für einen Spieler),200,800,100,0
+Ton_Fund,Audio Player (für einen Spieler),300,800,100,0
+Ton_Funk,Audio Player (für einen Spieler),400,800,100,0
+Ton_Klopfen,Audio Player (für einen Spieler),500,800,100,0
+Ton_Metall,Audio Player (für einen Spieler),600,800,100,0
+Ton_Pfeife,Audio Player (für einen Spieler),700,800,100,0
 Ton_Wind,Audio Player (Dauerton am Ort),800,-10000,400,0
 Ton_Tiefe_1,Audio Player (Dauerton am Ort),1100,-20000,200,0
 Ton_Tiefe_2,Audio Player (Dauerton am Ort),1300,-30000,200,0
 Ton_Tiefe_3,Audio Player (Dauerton am Ort),0,-40000,200,0
+Ton_Tiefe_5,Audio Player (Dauerton am Ort),1400,-60000,200,0
+Ton_Tiefe_6,Audio Player (Dauerton am Ort),1200,-70000,200,0
+Ton_Wind_2,Audio Player (Dauerton am Ort),400,-50000,400,0

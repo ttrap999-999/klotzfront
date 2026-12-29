@@ -32,7 +32,7 @@ WOERTER = set('''using class enum array map option logic if then else for loop b
  true false void int float string logic message agent player texture weak_map module Self where tuple computes transacts decides
  suspends override localizes final persistable unique editable
  creative_device button_device item_granter_device prop_manipulator_device barrier_device audio_player_device player_marker_device
- input_trigger_device end_game_device creative_prop gameplay_camera_fixed_point_device customizable_light_device stasis_args rotation AllowTurning AllowFalling AllowEmotes Rotation NamedColors Red ZOrder kapitel Flugzeug Wald Stollen Halle Hoehle Ende enum fort_character elimination_result damage_result event
+ input_trigger_device end_game_device creative_prop gameplay_camera_fixed_point_device customizable_light_device stasis_args rotation AllowTurning AllowFalling AllowEmotes Rotation NamedColors Red ZOrder kapitel block Inf transform Huette Kammern Schacht Flucht Flugzeug Wald Stollen Halle Hoehle Ende enum fort_character elimination_result damage_result event
  text_block texture_block color_block stack_box stack_box_slot overlay overlay_slot canvas canvas_slot margin anchors vector2 vector3
  widget_visibility orientation horizontal_alignment vertical_alignment text_justification White Black Gold Memes
  DefaultTextColor DefaultJustification DefaultColor DefaultOpacity DefaultImage DefaultDesiredSize Slots Orientation Widget Padding
