@@ -72,7 +72,7 @@ def rumpf():
         for b0,b1,m in((.52,.66,'Streifen'),): t.append(gitter('Streifen',10,3,lambda u,v,s=s:(.55+u*6.3,s*(R+.008)*math.cos(b0+(b1-b0)*v),zc+(R+.008)*math.sin(b0+(b1-b0)*v)),'Streifen'))
     t.append(kasten('Kabinenboden',(6.4,3.5,.06),'Teppich',(3.7,0,.02),f=0)); return verbinde('SM_Wrack_Rumpf',t)
 def wegweiser():
-    z=boden_hoehe(-8.6,1.3); t=[rohr('Pfahl',[(-8.6,1.3,z-.3),(-8.6,1.3,z+1.9)],.055,'Rinde',8),kasten('Brett',(.05,1.25,.26),'Bretter',(-8.54,1.3,z+1.55),(.06,0,0),.01,1),schrift('FORSTHAUS',.17,(-8.50,1.3,z+1.55),(pi/2,0,pi/2),'Tuch')]
+    z=boden_hoehe(-8.6,1.3); t=[rohr('Pfahl',[(-8.6,1.3,z-.3),(-8.6,1.3,z+1.9)],.055,'Rinde',8),kasten('Brett',(.05,1.25,.26),'Bretter',(-8.54,1.3,z+1.55),(.06,0,0),.01,1),schrift('RANGER',.17,(-8.50,1.3,z+1.55),(pi/2,0,pi/2),'Tuch')]
     verbinde('SM_Wald_Wegweiser',t); lampe((-8.6,.75,z+.02),True,30)
 def wrack():
     gitter('SM_Wald_Boden',150,150,lambda u,v:((u-.5)*70,(v-.5)*70,boden_hoehe((u-.5)*70,(v-.5)*70)),'Waldboden')

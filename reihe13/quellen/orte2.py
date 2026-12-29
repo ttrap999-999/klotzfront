@@ -87,7 +87,7 @@ def kammern():
     # 2 Wartehalle am Flughafen (links Mitte)
     b=bank()
     for x,y,d in((11.6,3.0,0),(11.6,4.9,0)): kopie(b,(x,y,0),(0,0,d))
-    b.location=(0,0,-50); kasten('Tafel',(2.6,.10,1.0),'PlastikDunkel',(13.2,6.12,2.0),f=.02); schrift('FLUG 1313',.24,(13.2,6.05,2.22),(pi/2,0,0),'Anschnallen'); schrift('REIHE 13  EINSTEIGEN',.15,(13.2,6.05,1.92),(pi/2,0,0),'Anschnallen'); schrift('SITZ B FEHLT NOCH',.15,(13.2,6.05,1.68),(pi/2,0,0),'Anschnallen'); tisch(15.6,2.0,0,(1.3,.6),'Kabine',0,1.0); ph('korean_public_payphone_01',(15.6,1.95,1.02),pi); ph('metal_office_desk',(15.95,4.9,0),-pi/2); ph('Television_01',(16.0,4.75,.79),-pi/2); kasten('Schirm',(.004,.36,.27),'Gruenlicht',(15.745,4.80,1.04),f=0); ph('classic_laptop',(15.95,5.5,.79),-pi/2-.3,.55); schein(15.95,5.5,.79,-pi/2-.3); ph('SchoolChair_01',(15.0,5.6,0),pi/2+.4); ph('WetFloorSign_01',(14.2,3.2,0),.5); ph('trashbag',(10.6,6.0,0),1)
+    b.location=(0,0,-50); kasten('Tafel',(2.6,.10,1.0),'PlastikDunkel',(13.2,6.12,2.0),f=.02); schrift('FLIGHT 1313',.24,(13.2,6.05,2.22),(pi/2,0,0),'Anschnallen'); schrift('ROW 13  BOARDING',.15,(13.2,6.05,1.92),(pi/2,0,0),'Anschnallen'); schrift('SEAT B IS MISSING',.15,(13.2,6.05,1.68),(pi/2,0,0),'Anschnallen'); tisch(15.6,2.0,0,(1.3,.6),'Kabine',0,1.0); ph('korean_public_payphone_01',(15.6,1.95,1.02),pi); ph('metal_office_desk',(15.95,4.9,0),-pi/2); ph('Television_01',(16.0,4.75,.79),-pi/2); kasten('Schirm',(.004,.36,.27),'Gruenlicht',(15.745,4.80,1.04),f=0); ph('classic_laptop',(15.95,5.5,.79),-pi/2-.3,.55); schein(15.95,5.5,.79,-pi/2-.3); ph('SchoolChair_01',(15.0,5.6,0),pi/2+.4); ph('WetFloorSign_01',(14.2,3.2,0),.5); ph('trashbag',(10.6,6.0,0),1)
     # 3 Schlafsaal der Bergleute (links hinten)
     for i in range(3):
         for z in(0,1.12): bett_ph(19.2+i*1.9,5.15,z,0,'Lumpen')
@@ -164,7 +164,7 @@ def schacht():
     for v_,(i,j) in enumerate(VENTILE): x,y=feld((i,j)); q=1 if j>2 else -1; t+=[rohr('Rohr',[(x-.45,y+q*1.02,0),(x-.45,y+q*1.02,2.7)],.10,'Rost',12),rohr('Rohr',[(x-.45,y+q*1.02,1.25),(x+.3,y+q*1.02,1.25),(x+.3,y+q*1.02,2.7)],.07,'Rost',12),kasten('Lampe',(.10,.08,.10),'Rotlicht',(x+.3,y+q*.92,1.75),f=.02)]
     x,y=feld(LIFT_F); y-=.35                # Kaefig, offen nach +Y, denn von dort kommt der Gang
     for sx in(-1,1): t+=[rohr('Stange',[(x+sx*.95,y-.9+k*.2,0),(x+sx*.95,y-.9+k*.2,2.5)],.016,'Rost',5) for k in range(9)]
-    t+=[kasten('Rahmen',(2.05,.10,.12),'Rost',(x,y+.95,2.46),f=.01),kasten('Boden',(1.9,1.8,.06),'Rost',(x,y,.03),f=0),schrift('SCHACHT 13',.22,(x,y+1.01,2.46),(pi/2,0,pi),'Tuch')]; verbinde('SM_Schacht_Ausbau',t)
+    t+=[kasten('Rahmen',(2.05,.10,.12),'Rost',(x,y+.95,2.46),f=.01),kasten('Boden',(1.9,1.8,.06),'Rost',(x,y,.03),f=0),schrift('SHAFT 13',.22,(x,y+1.01,2.46),(pi/2,0,pi),'Tuch')]; verbinde('SM_Schacht_Ausbau',t)
     for i,c,dx,dy,k in(('picke_dirty_01',(1,4),.95,-.95,(-.12,0)),('wooden_crate_01',(3,1),.85,-.95,(0,0)),('barrel_03',(6,4),-.85,.85,(0,0)),('rusted_spade_01',(4,3),-.95,.95,(.12,0)),('street_rat',(2,4),.6,.6,(0,0)),('old_gas_mask',(0,4),.8,.8,(1.5,0))): x,y=feld(c); ph(i,(x+dx,y+dy,.04),dx*3,1.5 if i=='street_rat' else 1,k)
     for c in((0,2),(2,1),(4,4),(7,2)): x,y=feld(c); lampe((x+.95,y+.95,.04),True,20)
 if __name__=='__main__':

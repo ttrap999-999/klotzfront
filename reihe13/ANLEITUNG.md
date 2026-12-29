@@ -4,9 +4,11 @@
 
 > **Ehrlich vorab:** Der Verse-Code ist nur mit meinem eigenen Prüfer getestet. Mit dem echten UEFN-Compiler lief er noch nie, denn UEFN gibt es nur für Windows. Zeigt UEFN rote Fehler, schick sie mir. Einzelne Menünamen können in deiner Version etwas anders heißen.
 
+> **Sprache:** Alle Texte und Schilder in der Map sind auf Englisch, dort heißt sie **ROW 13**. Diese Anleitung bleibt auf Deutsch.
+
 ## Die Story
 
-Du fliegst nachts mit deiner kleinen Schwester **Mia** nach Hause. Du sitzt auf 13B, sie auf 13A mit ihrem Stoffhasen **Herr Löffel**. Dann stürzt das Flugzeug ab. Als du aufwachst, ist ihr Platz leer, aber der Gurt ist noch zu.
+Du fliegst nachts mit deiner kleinen Schwester **Mia** nach Hause. Du sitzt auf 13B, sie auf 13A mit ihrem Stoffhasen **Mr. Spoon**. Dann stürzt das Flugzeug ab. Als du aufwachst, ist ihr Platz leer, aber der Gurt ist noch zu.
 
 | Kapitel | Was passiert | Schreckmoment |
 |---|---|---|
@@ -17,7 +19,7 @@ Du fliegst nachts mit deiner kleinen Schwester **Mia** nach Hause. Du sitzt auf 
 | 5 Schlafkammern | 6 Räume, 4 kleine Escape-Rooms, daraus der Code für die Stahltür | Die Tür vom Kinderzimmer fällt zu |
 | 6 Kofferhalle | 3 Sicherungen und Mias Koffer finden | Das Wesen sucht dich |
 | 7 Schacht 13 | Labyrinth, 3 Ventile öffnen, dann der Aufzug | Jedes Ventil ist laut |
-| 8 Höhle | Mia sitzt allein auf Reihe 13 | Der große Schreck: Licht aus, Mia weg, „Die Fahrkarten, bitte.“ |
+| 8 Höhle | Mia sitzt allein auf Reihe 13 | Der große Schreck: Licht aus, Mia weg, „Tickets, please.“ |
 | Flucht | Durch Kammern, Stollen und Wald zurück | Es rennt hinter dir her |
 
 Dazu kommt in den meisten Kapiteln alle 45 bis 85 Sekunden ein zufälliger Schreck (5 Arten).
@@ -34,9 +36,9 @@ Dazu kommt in den meisten Kapiteln alle 45 bis 85 Sekunden ein zufälliger Schre
 | Stahltür | Die 3 Ziffern aus Kinderzimmer, Wartehalle und Geburtstag | Jede Runde anders |
 
 - **Die Wahrheit:** Flug 1313 ist schon vor einem Jahr abgestürzt. Mia war allein darin, du hattest verschlafen. Das Wesen ist der Schaffner Konrad Vahl, dessen Grubenbahn 1913 nie wieder hochkam.
-- **Ende 1 „Losgelassen“:** Mia gehen lassen und fliehen.
-- **Ende 2 „Reihe 13 kommt nie an“:** Mia mitnehmen.
-- **Geheimes Ende „Endstation“:** Alle 5 Aufzeichnungen lesen (3 im Forsthaus, 2 in den Schlafkammern), dann in der Höhle den Namen rufen.
+- **Ende 1 „Let Go“:** Mia gehen lassen und fliehen.
+- **Ende 2 „Row 13 Never Arrives“:** Mia mitnehmen.
+- **Geheimes Ende „Last Stop“:** Alle 5 Aufzeichnungen lesen (3 im Forsthaus, 2 in den Schlafkammern), dann in der Höhle den Namen rufen.
 
 ## Schritt 1: Projekt anlegen
 1. UEFN starten, **Blank** wählen, Name `Reihe13`, **Create**.

@@ -173,7 +173,7 @@ reihe13_spiel_device := class(creative_device):
             Knopf.InteractedWithEvent.Subscribe(Lauscher.BeiDruck)
             Knopf.Disable()
         if (Knoepfe.Length <> 60):
-            Print("REIHE 13: Knoepfe braucht genau 60 Eintraege, gefunden: {Knoepfe.Length}")
+            Print("ROW 13: Knoepfe needs exactly 60 entries, found: {Knoepfe.Length}")
         # Der Code der Stahltuer ist in jeder Runde ein anderer
         set Ziffern = array{GetRandomInt(1, 9), GetRandomInt(1, 9), GetRandomInt(1, 9)}
         KnopfTexte()
@@ -197,66 +197,66 @@ reihe13_spiel_device := class(creative_device):
 
     KnopfTexte():void =
         Texte:[]string = array:
-            "Gelber Stofffetzen"
-            "Bordkarte 13A"
-            "Herr Löffel"
-            "Sicherung nehmen"
-            "Sicherung nehmen"
-            "Sicherung nehmen"
-            "Passagierliste lesen"
-            "Sicherungen einsetzen"
-            "Hasen zurückgeben und loslassen"
-            "Mia mit nach Hause nehmen"
-            "Benzinkanister nehmen"
-            "Benzinkanister nehmen"
-            "Generator starten"
-            "Funkgerät benutzen"
-            "Tagebuch lesen"
-            "Tagebuch lesen"
-            "Tagebuch lesen"
-            "Schlüssel nehmen"
-            "Zeichnung ansehen"
-            "Telefon abheben"
-            "Kassette abspielen"
-            "Dienstbuch lesen"
-            "Rad 1 drehen: 0"
-            "Rad 2 drehen: 0"
-            "Rad 3 drehen: 0"
-            "Akte lesen"
-            "Ventil aufdrehen"
-            "Ventil aufdrehen"
-            "Ventil aufdrehen"
-            "Aufzug rufen"
-            "Mias Koffer öffnen"
-            "Handy aufheben"
-            "Flugschreiber abspielen"
-            "Den Namen rufen"
-            "Gitter aufschließen"
-            "Tresor, Ziffer 1: 0"
-            "Tresor, Ziffer 2: 0"
-            "Tresor, Ziffer 3: 0"
-            "Roter Bauklotz"
-            "Gelber Bauklotz"
-            "Blauer Bauklotz"
-            "Grüner Bauklotz"
-            "Eingabe: Sitz 13A"
-            "Eingabe: Sitz 13B"
-            "Eingabe: Sitz 12C"
-            "Klingel drücken"
-            "Eingabe: 1913"
-            "Eingabe: 1931"
-            "Eingabe: 1954"
-            "Zettel lesen"
-            "Zettel lesen"
-            "Laptop benutzen"
-            "Zettel lesen"
-            "Zettel lesen"
-            "Zettel lesen"
-            "Zettel lesen"
-            "Zettel lesen"
-            "Laptop benutzen"
-            "Zettel lesen"
-            "Zettel lesen"
+            "Yellow piece of cloth"
+            "Boarding pass 13A"
+            "Mr. Spoon"
+            "Take fuse"
+            "Take fuse"
+            "Take fuse"
+            "Read passenger list"
+            "Insert fuses"
+            "Give back the rabbit and let go"
+            "Take Mia home"
+            "Take fuel can"
+            "Take fuel can"
+            "Start generator"
+            "Use radio"
+            "Read diary"
+            "Read diary"
+            "Read diary"
+            "Take key"
+            "Look at drawing"
+            "Pick up phone"
+            "Play tape"
+            "Read service log"
+            "Turn wheel 1: 0"
+            "Turn wheel 2: 0"
+            "Turn wheel 3: 0"
+            "Read file"
+            "Open valve"
+            "Open valve"
+            "Open valve"
+            "Call elevator"
+            "Open Mia's suitcase"
+            "Pick up phone"
+            "Play flight recorder"
+            "Call the name"
+            "Unlock gate"
+            "Safe, digit 1: 0"
+            "Safe, digit 2: 0"
+            "Safe, digit 3: 0"
+            "Red block"
+            "Yellow block"
+            "Blue block"
+            "Green block"
+            "Enter: seat 13A"
+            "Enter: seat 13B"
+            "Enter: seat 12C"
+            "Ring the bell"
+            "Enter: 1913"
+            "Enter: 1931"
+            "Enter: 1954"
+            "Read note"
+            "Read note"
+            "Use laptop"
+            "Read note"
+            "Read note"
+            "Read note"
+            "Read note"
+            "Read note"
+            "Use laptop"
+            "Read note"
+            "Read note"
         for (Nummer -> Knopf : Knoepfe, Inhalt := Texte[Nummer]):
             Knopf.SetInteractionText(R13Text(Inhalt))
 
@@ -463,7 +463,7 @@ reihe13_spiel_device := class(creative_device):
                 if (MiaSteht.TeleportTo[Punkt, MakeRotationFromYawPitchRollDegrees(Gier, 0.0, 0.0)]) {}
                 TonFluestern.Play(Spieler)
                 if (Hud := HudVon[Spieler]):
-                    Hud.Untertitel("„Hinter dir.“", 2.5)
+                    Hud.Untertitel("“Behind you.”", 2.5)
                 Sleep(3.5)
             Weg(MiaSteht)
             set SchreckLaeuft = false
@@ -478,13 +478,13 @@ reihe13_spiel_device := class(creative_device):
     # Es klopft dreimal, ganz nah.
     Klopfen()<suspends>:void =
         SpielTon(TonKlopfen)
-        Rufe("Klopf. Klopf. Klopf.", 2.5)
+        Rufe("Knock. Knock. Knock.", 2.5)
         Sleep(3.0)
 
     # Die Trillerpfeife des Schaffners.
     Pfeife()<suspends>:void =
         SpielTon(TonPfeife)
-        Rufe("Irgendwo im Dunkeln: „Die Fahrkarten, bitte.“", 3.0)
+        Rufe("Somewhere in the dark: “Tickets, please.”", 3.0)
         Sleep(3.0)
 
     # Verteilt ueber das ganze Spiel Schrecken, nie zweimal dieselbe Art hintereinander.
@@ -523,11 +523,11 @@ reihe13_spiel_device := class(creative_device):
                 else if (Stand = kapitel.Wald, DistanceXY(Punkt, Ort(1, 8.0, 0.0, 0.0)) > 2700.0):
                     BringeHin(Spieler, Platz)
                     if (Hud := HudVon[Spieler]):
-                        Hud.Untertitel("Der Nebel führt dich zurück.", 3.0)
+                        Hud.Untertitel("The fog leads you back.", 3.0)
                 else if (Stand = kapitel.Huette, DistanceXY(Punkt, Ort(5, 4.0, 0.0, 0.0)) > 2400.0):
                     BringeHin(Spieler, Platz)
                     if (Hud := HudVon[Spieler]):
-                        Hud.Untertitel("Der Nebel führt dich zurück.", 3.0)
+                        Hud.Untertitel("The fog leads you back.", 3.0)
 
     # ---------------------------------------------------------------- Kapitel 1: Flugzeug
     KapitelFlugzeug()<suspends>:void =
@@ -543,17 +543,17 @@ reihe13_spiel_device := class(creative_device):
         for (Spieler : Alle()):
             FlugKamera.AddTo(Spieler)
         SpielTon(TonMotor)
-        Titel("REIHE 13")
-        Rufe("Achtung: Horror mit lauten Schreckmomenten und flackerndem Licht.", 4.0)
+        Titel("ROW 13")
+        Rufe("Warning: horror with loud jump scares and flickering lights.", 4.0)
         Sleep(4.0)
         Titel("")
         Blende(0.0, 2.0)
         if (not Testmodus?):
             SpielTon(TonGong)
-            Rede(array{"Nachtflug 1313. Nur noch vierzig Minuten bis nach Hause.", "Mia: „Bist du noch wach?“", "Du: „Jetzt schon.“", "Mia: „Weißt du noch, letztes Jahr? Du hast gesagt, du fliegst mit mir.“", "Du: „Ich bin doch hier, Mia.“", "Mia: „Ja. Jetzt bist du hier.“"})
+            Rede(array{"Night flight 1313. Only forty more minutes until we're home.", "Mia: “Are you still awake?”", "You: “I am now.”", "Mia: “Remember last year? You said you would fly with me.”", "You: “But I'm right here, Mia.”", "Mia: “Yes. Now you are.”"})
             SpielTon(TonKnarren)
             Flackern(LichtFlugzeug, 2)
-            Rede(array{"Mia: „Herr Löffel hat Angst. Er sagt, da draußen fliegt jemand mit.“", "Durchsage: „Wir fliegen durch leichte Turbulenzen. Bitte bleiben Sie angeschnallt.“", "Mia: „Das war nicht der Pilot.“", "Du: „Wer denn sonst?“", "Mia: „Der Mann, der die Fahrkarten will.“", "Mia: „Er zählt die Reihen. Zehn. Elf. Zwölf.“", "Mia: „Er sagt, Reihe 13 kommt nie an.“"})
+            Rede(array{"Mia: “Mr. Spoon is scared. He says someone is flying with us, out there.”", "Announcement: “We are passing through light turbulence. Please keep your seat belts fastened.”", "Mia: “That was not the pilot.”", "You: “Then who was it?”", "Mia: “The man who wants the tickets.”", "Mia: “He is counting the rows. Ten. Eleven. Twelve.”", "Mia: “He says row 13 never arrives.”"})
         SpielTon(TonKnarren)
         Flackern(LichtFlugzeug, 4)
         Licht(LichtFlugzeug, false)
@@ -563,7 +563,7 @@ reihe13_spiel_device := class(creative_device):
         Stelle(MiaStarrt, Ort(0, -0.10, 1.47, 0.51), 0.0)
         Licht(LichtFeuerFenster, true)
         Schrei()
-        Rufe("Mia: „Du hast versprochen, dass du mich nicht loslässt.“", 3.5)
+        Rufe("Mia: “You promised you would never let me go.”", 3.5)
         Sleep(2.2)
         SpielTon(TonAbsturz)
         for (Mal := 1..5):
@@ -591,16 +591,16 @@ reihe13_spiel_device := class(creative_device):
         KnopfAn(31)
         KnopfAn(32)
         KnopfAn(49)
-        Aufgabe("Finde Mias Spuren: 0 / 5")
+        Aufgabe("Find Mia's traces: 0 / 5")
         Blende(0.0, 2.5)
-        Rede(array{"Mein Kopf ... Mia? Mia!", "Ihr Platz ist leer. Der Gurt ist noch zu.", "Hier ist niemand. Keine Passagiere. Keine Stewardess. Nur Koffer.", "Ich muss sie finden. Vielleicht hat sie Spuren hinterlassen."})
+        Rede(array{"My head ... Mia? Mia!", "Her seat is empty. The belt is still buckled.", "Nobody is here. No passengers. No crew. Only suitcases.", "I have to find her. Maybe she left some traces."})
         loop:
             if (Spuren >= 5, not Redet?):
                 break
             Sleep(0.3)
-        Aufgabe("Folge der Stimme zum Stollen")
+        Aufgabe("Follow the voice to the mine tunnel")
         SpielTon(TonFluestern)
-        Rede(array{"Mia, weit weg: „Hier unten ist es warm ...“"})
+        Rede(array{"Mia, far away: “It's warm down here ...”"})
         # Mia steht hinter dem Gitter und verschwindet, sobald man nah genug ist
         WarteAufRuhe()
         set SchreckLaeuft = true
@@ -611,18 +611,18 @@ reihe13_spiel_device := class(creative_device):
         Weg(MiaSteht)
         set SchreckLaeuft = false
         SpielTon(TonMetall)
-        Rede(array{"Mia! Warte!", "Das Gitter ist abgeschlossen. Sie kann da gar nicht durchgegangen sein.", "Am Gitter hängt ein Zettel: „Betreten verboten. Schlüssel beim Förster.“", "Hinter dem Wrack stand ein Wegweiser."})
-        Aufgabe("Geh am Wrack vorbei zum Wegweiser")
+        Rede(array{"Mia! Wait!", "The gate is locked. There is no way she went through there.", "A note on the gate: “No entry. The ranger has the key.”", "There was a signpost behind the wreck."})
+        Aufgabe("Walk past the wreck to the signpost")
         # Auf dem Rueckweg steht es ploetzlich mitten im Weg
         WarteAufSpieler(Ort(1, 7.0, -2.3, 0.0), 2.5)
         WarteAufRuhe()
         Stelle(WesenSteht, Ort(1, -3.0, -2.0, 0.0), 0.0)
         SpielTon(TonPfeife)
-        Rufe("„Die Fahrkarten, bitte.“", 2.5)
+        Rufe("“Tickets, please.”", 2.5)
         Sleep(2.2)
         Weg(WesenSteht)
         SpielTon(TonHerz)
-        Rede(array{"Was war das? Es trug eine Mütze. Wie ein Schaffner."})
+        Rede(array{"What was that? It was wearing a cap. Like a train conductor."})
         WarteAufSpieler(Ort(1, -8.0, 0.4, 0.0), 1.9)
         Blende(1.0, 1.0)
         Weg(Hase)
@@ -651,35 +651,35 @@ reihe13_spiel_device := class(creative_device):
         KnopfAus(13)
         KnopfAn(50)
         KnopfAn(51)
-        Aufgabe("Schau dich im Forsthaus um")
+        Aufgabe("Look around the ranger's house")
         Blende(0.0, 2.0)
-        Rede(array{"Das Forsthaus. Die Tür steht offen.", "Hallo? Ist jemand da? Wir hatten einen Unfall!"})
+        Rede(array{"The ranger's house. The door is open.", "Hello? Is anyone there? We had an accident!"})
         WarteAufSpieler(Ort(5, 2.5, 0.0, 0.0), 2.4)
         SpielTon(TonKnarren)
-        Rede(array{"Der Ofen ist noch warm. Aber hier war seit Monaten niemand.", "Ein Funkgerät! Aber kein Strom.", "Draußen im Schuppen steht ein Generator. Der braucht Benzin."})
+        Rede(array{"The stove is still warm. But nobody has been here for months.", "A radio! But there is no power.", "There is a generator in the shed outside. It needs fuel."})
         if (not GeneratorAn?):
-            Aufgabe("Finde Benzinkanister: {Kanister} / 2, dann starte den Generator im Schuppen")
+            Aufgabe("Find fuel cans: {Kanister} / 2, then start the generator in the shed")
         loop:
             if (GeneratorAn?, not Redet?):
                 break
             Sleep(0.3)
         Licht(LichtHuette, true)
         KnopfAn(13)
-        Aufgabe("Benutze das Funkgerät im Haus")
-        Rede(array{"Im Haus geht das Licht an. Da stand gerade jemand am Fenster."})
+        Aufgabe("Use the radio in the house")
+        Rede(array{"The lights go on in the house. Someone was just standing at the window."})
         loop:
             if (FunkBenutzt?):
                 break
             Sleep(0.2)
         SpielTon(TonFunk)
-        Rede(array{"Du: „Hallo? Hier ist ... wir sind abgestürzt! Flug 1313!“", "Funk: „Hier Rettungsleitstelle. Wiederholen Sie die Flugnummer.“", "Du: „1313! Meine kleine Schwester ist weg. Sie heißt Mia.“", "Funk: „Das ist nicht lustig. Flug 1313 ist vor genau einem Jahr verschwunden.“", "Du: „Nein. Ich war eben noch da drin!“", "Funk: „Sie standen auf der Liste. Sitz 13B. Aber Sie sind nie eingestiegen.“"})
+        Rede(array{"You: “Hello? This is ... we crashed! Flight 1313!”", "Radio: “This is rescue control. Repeat your flight number.”", "You: “1313! My little sister is missing. Her name is Mia.”", "Radio: “That is not funny. Flight 1313 disappeared exactly one year ago.”", "You: “No. I was just in there!”", "Radio: “You were on the list. Seat 13B. But you never boarded.”"})
         Flackern(LichtHuette, 3)
         SpielTon(TonFunk)
-        Rede(array{"Funk: „...“", "Mia, im Funk: „Mach das Licht aus. Er sieht das Licht.“"})
+        Rede(array{"Radio: “...”", "Mia, on the radio: “Turn off the light. He can see the light.”"})
         # Belagerung: es laeuft um das Haus. Drinnen ist man sicher.
         set ImHaus = true
         Licht(LichtHuette, false)
-        Aufgabe("Bleib im Haus! Es läuft draußen herum")
+        Aufgabe("Stay in the house! It is walking around outside")
         SpielTon(TonKlopfen)
         for (Platz -> Spieler : Alle(), Figur := Spieler.GetFortCharacter[]):
             if (not DrinImHaus(Figur.GetTransform().Translation)?):
@@ -697,13 +697,13 @@ reihe13_spiel_device := class(creative_device):
         Licht(LichtHuette, true)
         for (Nummer := 35..37):
             KnopfAn(Nummer)
-        Aufgabe("Öffne den Tresor im Schlafzimmer. Der Zettel im Haus verrät den Code")
-        Rede(array{"Es ist weg. Ich muss hier raus.", "Der Förster muss den Schlüssel für das Gitter haben. Nebenan steht ein Tresor."})
+        Aufgabe("Open the safe in the bedroom. The note in the house reveals the code")
+        Rede(array{"It's gone. I have to get out of here.", "The ranger must have the key to the gate. There is a safe in the next room."})
         loop:
             if (HatSchluessel?, not Redet?):
                 break
             Sleep(0.3)
-        Aufgabe("Geh den Weg zurück zum Stollen")
+        Aufgabe("Take the path back to the mine tunnel")
         WarteAufSpieler(Ort(5, -13.0, 0.0, 0.0), 2.4)
         Blende(1.0, 1.0)
 
@@ -714,15 +714,15 @@ reihe13_spiel_device := class(creative_device):
 
     Belagerung()<suspends>:void =
         Sleep(5.0)
-        Rufe("Von draußen: „Die Fahrkarten, bitte.“", 3.0)
+        Rufe("From outside: “Tickets, please.”", 3.0)
         Sleep(8.0)
         SpielTon(TonKlopfen)
-        Rufe("Es klopft an der Wand. Direkt neben dir.", 3.0)
+        Rufe("Something knocks on the wall. Right next to you.", 3.0)
         Sleep(8.0)
         SpielTon(TonFluestern)
-        Rufe("Mia, draußen: „Mach auf. Mir ist kalt.“", 3.5)
+        Rufe("Mia, outside: “Open up. I'm cold.”", 3.5)
         Sleep(7.0)
-        Rufe("Mia, ganz leise in deinem Ohr: „Das bin nicht ich.“", 3.5)
+        Rufe("Mia, very quietly in your ear: “That is not me.”", 3.5)
         Sleep(8.0)
         SpielTon(TonPfeife)
         Sleep(5.0)
@@ -735,9 +735,9 @@ reihe13_spiel_device := class(creative_device):
         set Stand = kapitel.Wald
         AlleHin()
         KnopfAn(34)
-        Aufgabe("Schließ das Gitter am Stollen auf")
+        Aufgabe("Unlock the gate at the mine tunnel")
         Blende(0.0, 1.5)
-        Rede(array{"Die Feuer brennen noch. Aber das Wrack ... es sieht viel älter aus.", "Moos auf den Sitzen. Rost am Rumpf. Als läge es seit einem Jahr hier."})
+        Rede(array{"The fires are still burning. But the wreck ... it looks so much older.", "Moss on the seats. Rust on the hull. As if it had been here for a year."})
         loop:
             if (GitterOffen?):
                 break
@@ -745,8 +745,8 @@ reihe13_spiel_device := class(creative_device):
         SpielTon(TonMetall)
         Offen:transform = Gitter.GetTransform()
         Gitter.MoveTo(Offen.Translation - vector3{X := 0.0, Y := 0.0, Z := 280.0}, Offen.Rotation, 2.0)
-        Rede(array{"Mia, tief unten: „Beeil dich. Der Zug fährt gleich.“"})
-        Aufgabe("Geh in den Stollen")
+        Rede(array{"Mia, deep below: “Hurry up. The train is leaving soon.”"})
+        Aufgabe("Enter the mine tunnel")
         WarteAufSpieler(Ort(1, 23.4, 0.4, 0.5), 2.2)
         Blende(1.0, 1.0)
 
@@ -756,9 +756,9 @@ reihe13_spiel_device := class(creative_device):
         AlleHin()
         Licht(LichtStollen, true)
         KnopfAn(52)
-        Aufgabe("Geh tiefer in den Stollen")
+        Aufgabe("Go deeper into the tunnel")
         Blende(0.0, 1.5)
-        Rede(array{"Wer hat das hier gegraben? An den Balken steht überall dieselbe Zahl. 13.", "Auf dem Boden liegen Schwellen. Hier fuhr einmal eine Grubenbahn."})
+        Rede(array{"Who dug this? The same number is on every beam. 13.", "There are tracks on the ground. A mine train used to run here."})
         WarteAufSpieler(StollenPunkt(7.0), 1.6)
         # Schreck: es steht hinten im Gang und kommt mit jedem Flackern naeher
         for (Schritt := 0..3):
@@ -773,7 +773,7 @@ reihe13_spiel_device := class(creative_device):
         SpielTon(TonHerz)
         Sleep(1.4)
         Licht(LichtStollen, true)
-        Rede(array{"Es ist weg.", "Mia: „Zählst du mit? Bei 13 musst du die Augen zumachen.“"})
+        Rede(array{"It's gone.", "Mia: “Are you counting? At 13 you have to close your eyes.”"})
         # Zweiter Schreck genau dann, wenn man sich sicher fuehlt
         WarteAufSpieler(StollenPunkt(17.0), 1.6)
         if (Vorderster := Naechster(StollenPunkt(17.0))?):
@@ -807,9 +807,9 @@ reihe13_spiel_device := class(creative_device):
             KnopfAn(Nummer)
         for (Nummer := 53..57):
             KnopfAn(Nummer)
-        Aufgabe("Finde 3 Ziffern für die Stahltür: 0 / 3")
+        Aufgabe("Find 3 digits for the steel door: 0 / 3")
         Blende(0.0, 1.5)
-        Rede(array{"Ein Gang. Tief unter der Erde. Und an jeder Tür steht 13.", "Am Ende ist eine Stahltür mit drei Rädern. Ich brauche den Code.", "Moment. Diese Räume ... die kenne ich."})
+        Rede(array{"A hallway. Deep under the ground. And every door says 13.", "There is a steel door with three wheels at the end. I need the code.", "Wait. These rooms ... I know them."})
         spawn{ZimmerFalle()}
         # Im Krankenzimmer liegt jemand im letzten Bett
         race:
@@ -825,10 +825,10 @@ reihe13_spiel_device := class(creative_device):
         Aufraeumen()
         # Die Lampen gehen eine nach der anderen aus, vom Eingang her
         SpielTon(TonMetall)
-        Rufe("Die Tür geht auf. Hinter dir geht das Licht aus.", 3.0)
+        Rufe("The door opens. Behind you, the lights go out.", 3.0)
         Offen:transform = Stahltuer.GetTransform()
         Stahltuer.MoveTo(Offen.Translation + vector3{X := 0.0, Y := 0.0, Z := 240.0}, Offen.Rotation, 3.0)
-        Aufgabe("Geh durch die Stahltür")
+        Aufgabe("Go through the steel door")
         for (Lampe : LichtKammern):
             Lampe.TurnOff()
             SpielTon(TonKlopfen)
@@ -842,7 +842,7 @@ reihe13_spiel_device := class(creative_device):
     KrankenzimmerSchreck()<suspends>:void =
         WarteAufSpieler(Ort(6, 13.2, -3.4, 0.0), 1.9)
         SpielTon(TonFluestern)
-        Rufe("Hinter dem Vorhang atmet jemand.", 2.5)
+        Rufe("Someone is breathing behind the curtain.", 2.5)
         Sleep(3.0)
         if (Einer := Naechster(Ort(6, 13.2, -3.4, 0.0))?):
             Flackern(LichtKammern, 2)
@@ -861,10 +861,10 @@ reihe13_spiel_device := class(creative_device):
         KnopfAn(7)
         KnopfAn(30)
         KnopfAn(58)
-        Aufgabe("Finde Mias Koffer und 3 Sicherungen: 0 / 3")
+        Aufgabe("Find Mia's suitcase and 3 fuses: 0 / 3")
         Blende(0.0, 1.5)
-        Rede(array{"Koffer. Hunderte. Jeder von einem anderen Flug.", "1954. 1971. 1988. Er sammelt sie. Seit über hundert Jahren.", "Irgendwo hier muss auch Mias Koffer sein. Er ist klein und rot."})
-        Rufe("Es sucht dich. Bleib von ihm weg!", 3.5)
+        Rede(array{"Suitcases. Hundreds of them. Each one from a different flight.", "1954. 1971. 1988. He collects them. For more than a hundred years.", "Mia's suitcase must be here too. It is small and red."})
+        Rufe("It is looking for you. Stay away from it!", 3.5)
         Stelle(WesenSteht, Ort(3, 25.0, 0.0, 0.0), 180.0)
         race:
             WesenLaeuft(RundeHalle(), WesenTempo)
@@ -878,7 +878,7 @@ reihe13_spiel_device := class(creative_device):
         Tor:vector3 = HallenTor.GetTransform().Translation
         TorBlick:rotation = HallenTor.GetTransform().Rotation
         HallenTor.MoveTo(Tor + vector3{X := 0.0, Y := 0.0, Z := 260.0}, TorBlick, 2.5)
-        Aufgabe("Geh durch das Tor")
+        Aufgabe("Go through the gate")
         WarteAufSpieler(Ort(3, 25.4, 0.0, 0.0), 1.8)
         Blende(1.0, 1.0)
 
@@ -917,7 +917,7 @@ reihe13_spiel_device := class(creative_device):
                     GesichtSchreck(Spieler, 0.9)
                     BringeHin(Spieler, Platz)
                     if (Hud := HudVon[Spieler]):
-                        Hud.Untertitel("Du wachst am Eingang wieder auf. Es spielt mit dir.", 3.5)
+                        Hud.Untertitel("You wake up at the entrance. It is playing with you.", 3.5)
 
     # ---------------------------------------------------------------- Kapitel 7: Schacht 13
     KapitelSchacht()<suspends>:void =
@@ -928,10 +928,10 @@ reihe13_spiel_device := class(creative_device):
             KnopfAn(Nummer)
         KnopfAn(29)
         KnopfAn(59)
-        Aufgabe("Öffne 3 Ventile, damit der Aufzug Druck bekommt: 0 / 3")
+        Aufgabe("Open 3 valves to give the elevator pressure: 0 / 3")
         Blende(0.0, 1.5)
-        Rede(array{"Schacht 13. Hier unten hat es angefangen.", "Der Aufzug läuft mit Dampf. An den Rohren sind rote Lampen, da müssen die Ventile sein."})
-        Rufe("Es ist mit dir hier drin.", 3.0)
+        Rede(array{"Shaft 13. This is where it all began.", "The elevator runs on steam. There are red lamps on the pipes, the valves must be there."})
+        Rufe("It is in here with you.", 3.0)
         Stelle(WesenSteht, Ort(7, 22.5, 1.5, 0.0), 180.0)
         race:
             WesenLaeuft(RundeSchacht(), WesenTempo * 0.9)
@@ -942,9 +942,9 @@ reihe13_spiel_device := class(creative_device):
                 Sleep(0.3)
         Aufraeumen()
         SpielTon(TonMetall)
-        Rufe("Der Aufzug fährt. Nach unten. Immer weiter nach unten.", 4.0)
+        Rufe("The elevator moves. Down. Further and further down.", 4.0)
         Blende(1.0, 2.5)
-        Rede(array{"Mia: „Weißt du, warum du dich nicht an den Einstieg erinnerst?“", "Mia: „Weil du damals nicht da warst.“"})
+        Rede(array{"Mia: “Do you know why you can't remember boarding?”", "Mia: “Because you were not there.”"})
 
     RundeSchacht():[]vector3 =
         array{Ort(7, 22.5, 4.5, 0.0), Ort(7, 19.5, 4.5, 0.0), Ort(7, 19.5, 7.5, 0.0), Ort(7, 13.5, 7.5, 0.0), Ort(7, 13.5, 1.5, 0.0), Ort(7, 10.5, 1.5, 0.0), Ort(7, 10.5, -7.5, 0.0), Ort(7, 7.5, -7.5, 0.0), Ort(7, 7.5, -4.5, 0.0), Ort(7, 4.5, -4.5, 0.0), Ort(7, 4.5, 7.5, 0.0), Ort(7, 19.5, 7.5, 0.0), Ort(7, 19.5, -1.5, 0.0), Ort(7, 13.5, -1.5, 0.0), Ort(7, 19.5, -1.5, 0.0), Ort(7, 19.5, 4.5, 0.0), Ort(7, 22.5, 4.5, 0.0), Ort(7, 22.5, 1.5, 0.0)}
@@ -955,21 +955,21 @@ reihe13_spiel_device := class(creative_device):
         AlleHin()
         Licht(LichtHoehle, true)
         Stelle(MiaSitzt, Ort(4, -0.02, 0.48, 1.63), 0.0)
-        Aufgabe("Geh zu Mia")
+        Aufgabe("Go to Mia")
         Blende(0.0, 3.0)
-        Rede(array{"Sitze. Von jedem Flug, der nie angekommen ist."})
+        Rede(array{"Seats. From every flight that never arrived."})
         WarteAufSpieler(Ort(4, 0.0, 0.0, 1.0), 4.5)
-        Rede(array{"Mia: „Du hast mich gefunden.“", "Du: „Komm, wir gehen nach Hause.“"})
+        Rede(array{"Mia: “You found me.”", "You: “Come on, let's go home.”"})
         HoehlenSchreck()
-        Rede(array{"Mia: „Hast du ihn gesehen? Er war mal ein Mensch.“", "Mia: „Er war der Schaffner der Grubenbahn. 1913. Sein Zug kam nie wieder hoch.“", "Mia: „Dreizehn Reihen. Alle Plätze voll. Nur seiner blieb leer, weil er ausgestiegen war.“", "Mia: „Seitdem sucht er Leute, die auch nicht da waren. So wie du.“"})
+        Rede(array{"Mia: “Did you see him? He used to be a human.”", "Mia: “He was the conductor of the mine train. 1913. His train never came back up.”", "Mia: “Thirteen rows. Every seat taken. Only his stayed empty, because he had stepped off.”", "Mia: “Ever since, he looks for people who were not there either. Like you.”"})
         if (ListeGelesen?):
-            Rede(array{"Die Liste. Auf 13A saß heute niemand."})
-        Rede(array{"Mia: „Ich bin vor einem Jahr geflogen. Allein. Du kamst zu spät zum Flughafen.“", "Du: „Ich habe verschlafen. Ich habe nur verschlafen, Mia.“", "Mia: „Ich weiß. Ich war dir nie böse.“", "Mia: „Er hat meine Stimme genommen, damit du zu ihm kommst. Er braucht jemanden für 13B.“", "Mia: „Nimmst du mich mit? Oder lässt du mich los?“"})
-        Aufgabe("Entscheide dich")
+            Rede(array{"The list. Nobody was sitting in 13A today."})
+        Rede(array{"Mia: “I flew one year ago. Alone. You were late to the airport.”", "You: “I overslept. I only overslept, Mia.”", "Mia: “I know. I was never angry at you.”", "Mia: “He took my voice so you would come to him. He needs someone for 13B.”", "Mia: “Will you take me with you? Or will you let me go?”"})
+        Aufgabe("Make your choice")
         KnopfAn(8)
         KnopfAn(9)
         if (Seiten >= 5):
-            Rufe("Du kennst seinen Namen. Du könntest ihn rufen.", 5.0)
+            Rufe("You know his name. You could call it.", 5.0)
             KnopfAn(33)
         loop:
             if (Wahl > 0):
@@ -997,7 +997,7 @@ reihe13_spiel_device := class(creative_device):
         SpielTon(TonHerz)
         Sleep(2.6)
         SpielTon(TonPfeife)
-        Rufe("Ganz nah: „Die Fahrkarten, bitte.“", 2.2)
+        Rufe("Very close: “Tickets, please.”", 2.2)
         Sleep(2.4)
         Licht(LichtHoehle, false)
         Sleep(1.6)
@@ -1012,15 +1012,15 @@ reihe13_spiel_device := class(creative_device):
     # ---------------------------------------------------------------- Flucht durch die alten Orte
     EndeLoslassen()<suspends>:void =
         Stelle(Hase, Ort(4, 0.20, 0.45, 1.75), 0.0)
-        Rede(array{"Du legst ihr Herrn Löffel in den Schoß.", "Du: „Ich hätte da sein müssen.“", "Mia: „Du bist doch gekommen. Nur ein bisschen später.“", "Mia: „Danke. Jetzt hat Herr Löffel keine Angst mehr.“"})
+        Rede(array{"You put Mr. Spoon in her lap.", "You: “I should have been there.”", "Mia: “But you came. Just a little late.”", "Mia: “Thank you. Now Mr. Spoon is not scared anymore.”"})
         Weg(MiaSitzt)
         Weg(Hase)
         SpielTon(ErsterSchrei())
         Licht(LichtHoehle, false)
-        Rede(array{"Mia, von überall: „Er ist wütend. Lauf! Dreh dich nicht um!“"})
+        Rede(array{"Mia, from everywhere: “He is angry. Run! Don't look back!”"})
         Blende(1.0, 0.5)
         set Stand = kapitel.Flucht
-        Aufgabe("LAUF!")
+        Aufgabe("RUN!")
         Licht(LichtKammern, true)
         Licht(LichtStollen, true)
         FluchtStrecke(0, FluchtKammern(), Ort(6, 1.0, 0.0, 0.0))
@@ -1029,8 +1029,8 @@ reihe13_spiel_device := class(creative_device):
         set Stand = kapitel.Ende
         AlleHin()
         Aufgabe("")
-        Rede(array{"Es wird hell. Zum ersten Mal in dieser Nacht.", "Die Pfeife ist verstummt.", "Die Retter finden dich im Morgengrauen auf der Straße.", "„Wie kommen Sie hierher?“, fragen sie. „Hier ist doch seit einem Jahr nichts mehr.“", "In deiner Hand liegt eine Bordkarte. Sitz 13B. Nicht entwertet.", "Auf der Rückseite steht in Kinderschrift: „Guten Flug.“"})
-        Titel("ENDE 1: LOSGELASSEN")
+        Rede(array{"It is getting light. For the first time tonight.", "The whistle has gone silent.", "The rescuers find you on the road at dawn.", "“How did you get here?” they ask. “There has been nothing here for a year.”", "There is a boarding pass in your hand. Seat 13B. Not punched.", "On the back, in a child's handwriting: “Have a good flight.”"})
+        Titel("ENDING 1: LET GO")
         Sleep(5.0)
         Schluss()
 
@@ -1074,7 +1074,7 @@ reihe13_spiel_device := class(creative_device):
             if (Einer := Naechster(WesenSteht.GetTransform().Translation)?):
                 GesichtSchreck(Einer, 0.7)
             Blende(1.0, 0.2)
-            Rufe("Mia: „Nein! Noch mal! Lauf!“", 2.0)
+            Rufe("Mia: “No! Again! Run!”", 2.0)
             Sleep(1.0)
         Aufraeumen()
         Blende(1.0, 0.3)
@@ -1086,7 +1086,7 @@ reihe13_spiel_device := class(creative_device):
             Sleep(0.1)
 
     EndeMitnehmen()<suspends>:void =
-        Rede(array{"Du nimmst ihre Hand. Sie ist eiskalt.", "Mia: „Dann bleibst du also.“"})
+        Rede(array{"You take her hand. It is ice cold.", "Mia: “So you are staying.”"})
         set Stand = kapitel.Ende
         Weg(MiaSitzt)
         Stelle(MiaStarrt, Ort(4, -0.02, 0.48, 1.63), 0.0)
@@ -1108,13 +1108,13 @@ reihe13_spiel_device := class(creative_device):
         SpielTon(TonMotor)
         Blende(0.0, 2.0)
         SpielTon(TonGong)
-        Rede(array{"Nachtflug 1313. Nur noch vierzig Minuten bis nach Hause.", "Mia: „Bist du noch wach?“", "Du: „Jetzt schon.“", "Mia: „Die Fahrkarte, bitte.“"})
+        Rede(array{"Night flight 1313. Only forty more minutes until we're home.", "Mia: “Are you still awake?”", "You: “I am now.”", "Mia: “Ticket, please.”"})
         Weg(MiaSitzt)
         Stelle(MiaStarrt, Ort(0, -0.10, 1.47, 0.51), 0.0)
         Schrei()
         Sleep(0.8)
         Blende(1.0, 0.1)
-        Titel("ENDE 2: REIHE 13 KOMMT NIE AN")
+        Titel("ENDING 2: ROW 13 NEVER ARRIVES")
         Sleep(5.0)
         for (Spieler : Alle()):
             FlugKamera.RemoveFrom(Spieler)
@@ -1128,24 +1128,24 @@ reihe13_spiel_device := class(creative_device):
         Stelle(WesenSteht, Ort(4, 3.6, 0.0, 0.3), 180.0)
         Licht(LichtHoehle, true)
         SpielTon(TonHerz)
-        Rede(array{"Du: „Konrad Vahl!“", "Es bleibt stehen. Zum ersten Mal ist es ganz still.", "Du: „Konrad Vahl, Schaffner der Grubenbahn. Sie sind ausgestiegen, um ein Kind zu holen, das auf dem Bahnsteig stand.“", "Du: „Sie haben niemanden im Stich gelassen. Es war nicht Ihre Schuld.“", "Es nimmt die Mütze ab.", "Der Schaffner: „Dann ... ist der Zug jetzt vollständig?“", "Mia: „Ja. Sie können abfahren.“"})
+        Rede(array{"You: “Konrad Vahl!”", "It stops. For the first time, it is completely silent.", "You: “Konrad Vahl, conductor of the mine train. You stepped off to get a child who was standing on the platform.”", "You: “You did not abandon anyone. It was not your fault.”", "It takes off its cap.", "The conductor: “Then ... is the train complete now?”", "Mia: “Yes. You may depart.”"})
         SpielTon(TonPfeife)
         Sleep(2.0)
         Weg(WesenSteht)
-        Rede(array{"Über dir öffnet sich ein Gurt. Dann noch einer. Dann alle.", "Mia: „Und du? Du schläfst nie wieder ein, wenn du auf jemanden wartest, oder?“", "Du: „Nie wieder.“", "Mia: „Dann ist es gut. Tschüss.“"})
+        Rede(array{"Above you, a seat belt clicks open. Then another one. Then all of them.", "Mia: “And you? You will never fall asleep again when you are waiting for someone, right?”", "You: “Never again.”", "Mia: “Then it's okay. Bye.”"})
         set Stand = kapitel.Ende
         Weg(MiaSitzt)
         Blende(1.0, 3.0)
         AlleHin()
-        Rede(array{"An diesem Morgen finden Bergleute unter Schacht 13 einen verschütteten Zug.", "Dreizehn Reihen. Alle Plätze sind leer.", "Im letzten Wagen sitzt ein Plüschhase. Jemand hat ihm den Mund wieder aufgetrennt."})
-        Titel("GEHEIMES ENDE: ENDSTATION")
+        Rede(array{"That morning, miners find a buried train below shaft 13.", "Thirteen rows. Every seat is empty.", "A stuffed rabbit sits in the last car. Someone has opened its mouth again."})
+        Titel("SECRET ENDING: LAST STOP")
         Sleep(6.0)
         Schluss()
 
     Schluss()<suspends>:void =
         Aufgabe("")
         Titel("")
-        Rufe("Erwischt: {Gefangen} Mal. Aufzeichnungen: {Seiten} / 5. Es gibt drei Enden.", 7.0)
+        Rufe("Caught: {Gefangen} times. Records: {Seiten} / 5. There are three endings.", 7.0)
         Sleep(7.0)
         if (Einer := Alle()[0]):
             RundenEnde.Activate(Einer)
@@ -1166,15 +1166,15 @@ reihe13_spiel_device := class(creative_device):
             SicherungFund(Nummer - 3)
         else if (Nummer = 6):
             set ListeGelesen = true
-            Fund(6, array{"Die Passagierliste von heute. Flug 1313, Reihe 13.", "Sitz B: du. Sitz A: nicht besetzt."})
+            Fund(6, array{"Today's passenger list. Flight 1313, row 13.", "Seat B: you. Seat A: not taken."})
         else if (Nummer = 7):
             KastenPruefen()
         else if (Nummer <= 9):
             Entscheide(Nummer - 7)
         else if (Nummer <= 11):
             set Kanister += 1
-            Fund(Nummer, array{"Ein Kanister. Halb voll."})
-            Aufgabe("Finde Benzinkanister: {Kanister} / 2, dann starte den Generator im Schuppen")
+            Fund(Nummer, array{"A fuel can. Half full."})
+            Aufgabe("Find fuel cans: {Kanister} / 2, then start the generator in the shed")
         else if (Nummer = 12):
             GeneratorStarten()
         else if (Nummer = 13):
@@ -1184,24 +1184,24 @@ reihe13_spiel_device := class(creative_device):
             Tagebuch(Nummer)
         else if (Nummer = 17):
             set HatSchluessel = true
-            Fund(17, array{"Ein alter Schlüssel. Am Anhänger steht: „Schacht 13“.", "Daneben ein Foto. Der Förster und sein Bruder. Das Gesicht des Bruders ist herausgekratzt."})
+            Fund(17, array{"An old key. The tag says: “Shaft 13”.", "Next to it, a photo. The ranger and his brother. The brother's face has been scratched out."})
         else if (Nummer <= 20):
             ZifferFund(Nummer - 18)
         else if (Nummer = 21):
             set Seiten += 1
-            Fund(21, array{"Ein Dienstbuch. „Grubenbahn, Schaffner: K. Vahl.“", "Letzter Eintrag, 13. November 1913: „Ein Kind steht noch auf dem Bahnsteig. Ich steige kurz aus und hole es.“"})
+            Fund(21, array{"A service log. “Mine train, conductor: K. Vahl.”", "Last entry, November 13, 1913: “A child is still standing on the platform. I will step off quickly and get it.”"})
         else if (Nummer <= 24):
             RadDrehen(Nummer - 22)
         else if (Nummer = 25):
             set Seiten += 1
-            Fund(25, array{"Eine Akte. „Unglück in Schacht 13. 52 Tote. Der Zug wurde nie gefunden.“", "„Einziger Überlebender: Schaffner Konrad Vahl. Er ging jede Nacht zurück, um sie zu suchen.“", "„Eines Nachts kam er nicht mehr hoch.“"})
+            Fund(25, array{"A file. “Accident in shaft 13. 52 dead. The train was never found.”", "“Only survivor: conductor Konrad Vahl. He went back every night to look for them.”", "“One night he did not come back up.”"})
         else if (Nummer <= 28):
             VentilAuf(Nummer)
         else if (Nummer = 29):
             AufzugPruefen()
         else if (Nummer = 30):
             set KofferOffen = true
-            Fund(30, array{"Mias Koffer. Ihr Name steht drauf, in krakeliger Schrift.", "Obendrauf liegt ein Brief: „Für dich, falls du wieder zu spät kommst. Ich hab dir den Fensterplatz freigehalten.“"})
+            Fund(30, array{"Mia's suitcase. Her name is on it, in shaky letters.", "There is a letter on top: “For you, in case you are late again. I saved you the window seat.”"})
         else if (Nummer <= 32):
             SpurFund(Nummer - 28)
         else if (Nummer = 33):
@@ -1227,7 +1227,7 @@ reihe13_spiel_device := class(creative_device):
     TresorDrehen(Nummer:int):void =
         if (Alt := TresorWerte[Nummer], Neu := Mod[Alt + 1, 10], Knopf := Knoepfe[Nummer + 35]):
             if (set TresorWerte[Nummer] = Neu) {}
-            Knopf.SetInteractionText(R13Text("Tresor, Ziffer {Nummer + 1}: {Neu}"))
+            Knopf.SetInteractionText(R13Text("Safe, digit {Nummer + 1}: {Neu}"))
             SpielTon(TonKlopfen)
             if (TresorWerte[0] = 6, TresorWerte[1] = 1, TresorWerte[2] = 2, not TresorOffen?):
                 set TresorOffen = true
@@ -1236,8 +1236,8 @@ reihe13_spiel_device := class(creative_device):
                 KnopfAus(37)
                 KnopfAn(17)
                 SpielTon(TonMetall)
-                Rufe("Klick. Der Tresor ist offen.", 3.0)
-                Aufgabe("Nimm den Schlüssel aus dem Tresor")
+                Rufe("Click. The safe is open.", 3.0)
+                Aufgabe("Take the key from the safe")
 
     # Kinderzimmer: Sonne, Meer, Gras = Gelb, Blau, Gruen
     KlotzDruecken(Farbe:int):void =
@@ -1245,17 +1245,17 @@ reihe13_spiel_device := class(creative_device):
             SpielTon(TonKlopfen)
             if (Farbe = KlotzSchritt + 1):
                 set KlotzSchritt += 1
-                Rufe("Der Klotz leuchtet kurz auf. {KlotzSchritt} von 3.", 2.0)
+                Rufe("The block lights up for a moment. {KlotzSchritt} of 3.", 2.0)
                 if (KlotzSchritt >= 3):
                     set ZimmerGeloest = true
                     KnopfAn(18)
                     for (Nummer := 38..41):
                         KnopfAus(Nummer)
                     SpielTon(TonFund)
-                    Rufe("Eine Zeichnung an der Wand bewegt sich.", 3.0)
+                    Rufe("A drawing on the wall is moving.", 3.0)
             else:
                 set KlotzSchritt = 0
-                Rufe("Ein Kind kichert: „Falsch! Noch mal von vorn.“", 2.5)
+                Rufe("A child giggles: “Wrong! Start again.”", 2.5)
 
     # Die Tuer faellt zu, sobald jemand im Kinderzimmer steht. Nach 2 Minuten geht sie von selbst auf.
     ZimmerFalle()<suspends>:void =
@@ -1264,7 +1264,7 @@ reihe13_spiel_device := class(creative_device):
         if (not ZimmerGeloest?):
             SpielTon(TonMetall)
             Stelle(Zimmertuer, Ort(6, 5.25, 1.3, 0.01), 90.0)
-            Rufe("Die Tür fällt zu! Mia: „Erst spielst du mit mir.“", 4.0)
+            Rufe("The door slams shut! Mia: “First you play with me.”", 4.0)
             race:
                 Sleep(120.0)
                 loop:
@@ -1282,13 +1282,13 @@ reihe13_spiel_device := class(creative_device):
             KnopfAus(44)
             KnopfAn(19)
             SpielTon(TonGong)
-            Rufe("Bildschirm: „Passagierin gefunden.“ Das Telefon klingelt.", 4.0)
+            Rufe("Screen: “Passenger found.” The phone is ringing.", 4.0)
         else:
             SpielTon(TonFunk)
             if (Nummer = 43):
-                Rufe("Bildschirm: „13B. Dieser Platz ist noch FREI. Möchten Sie einsteigen?“", 4.0)
+                Rufe("Screen: “13B. This seat is still FREE. Would you like to board?”", 4.0)
             else:
-                Rufe("Bildschirm: „Platz 12C. Verstorben 1988.“", 3.0)
+                Rufe("Screen: “Seat 12C. Died in 1988.”", 3.0)
 
     # Geburtstag: so oft klingeln, wie Kerzen auf dem Kuchen stehen = 7
     KlingelDruck():void =
@@ -1304,11 +1304,11 @@ reihe13_spiel_device := class(creative_device):
                 KnopfAus(45)
                 KnopfAn(20)
                 SpielTon(TonFund)
-                Rufe("Alle Kerzen gehen aus. Der Kassettenrekorder springt an.", 4.0)
+                Rufe("All the candles go out. The tape recorder starts to play.", 4.0)
             else:
                 set Klingeln = 0
                 SpielTon(TonFluestern)
-                Rufe("Kinderstimmen: „Falsch gezählt.“", 3.0)
+                Rufe("Children's voices: “Wrong number.”", 3.0)
 
     # Archiv: In welchem Jahr war das Unglueck? Steht im Dienstbuch.
     ArchivComputer(Nummer:int):void =
@@ -1318,25 +1318,25 @@ reihe13_spiel_device := class(creative_device):
             KnopfAus(48)
             KnopfAn(25)
             SpielTon(TonFund)
-            Rufe("Bildschirm: „1913. Eine Akte gefunden. Sie liegt im Fach.“", 4.0)
+            Rufe("Screen: “1913. One file found. It is in the tray.”", 4.0)
         else:
             SpielTon(TonFunk)
-            Rufe("Bildschirm: „Keine Einträge. Lies das Dienstbuch im Schlafsaal.“", 3.5)
+            Rufe("Screen: “No entries. Read the service log in the dormitory.”", 3.5)
 
     # Zettel sieht nur, wer ihn liest. Man kann ihn beliebig oft lesen.
     ZettelLesen(Agent:agent, Nummer:int):void =
         Texte:[]string = array:
-            "FORSTAMT\n\nWer Stimmen aus dem Stollen hört:\nNICHT antworten.\nZum Forsthaus kommen. Licht aus lassen."
-            "Damit ich den Code nicht vergesse:\n\nErst die Fenster im Haus.\nDann die Betten.\nDann die Stühle.\n\nImmer schön zählen!"
-            "E-MAIL AN DIE ZENTRALE, NICHT GESENDET\n\nEs läuft nachts ums Haus. Drinnen tut es nichts.\nDrei Aufzeichnungen habe ich hier versteckt.\nZwei liegen unten. Wer alle fünf kennt,\nkann es beim NAMEN rufen."
-            "Regel der Bergleute:\n\nWenn das Licht flackert, bleib stehen.\nWenn es ausgeht, zähl bis drei.\nWenn du eine Pfeife hörst, ist es zu spät."
-            "Mias Regel fürs Aufräumen:\n\nErst die Sonne,\ndann das Meer,\ndann das Gras.\n\nRot ist böse!"
-            "AN DAS PERSONAL\n\nDas Kind im gelben Mantel wartet immer noch.\nBitte im Computer ihren Platz suchen.\nEr steht auf der Bordkarte."
-            "Einladung!\n\nKlingel genau so oft,\nwie Kerzen auf meinem Kuchen sind.\nDann darfst du reinkommen."
-            "ARCHIV\n\nGesucht wird nach JAHR.\nDas Jahr steht im letzten Eintrag\nim Dienstbuch des Schaffners."
-            "PATIENTENAKTE 13B\n\nPatient sagt, er sei nie eingestiegen.\nPatient sagt, er höre seine Schwester.\nPatient liegt seit einem Jahr hier.\n\nPatient bist DU."
-            "An alle, die hier landen:\n\nEs geht immer die gleiche Runde.\nWarte, bis es vorbei ist, dann lauf.\nDer rote Koffer steht ganz hinten in der Ecke."
-            "WARTUNG SCHACHT 13\n\nVentil 1: vorne links, ganz am Rand.\nVentil 2: in der Mitte, rechts am Rand.\nVentil 3: hinten links.\nVentile sind LAUT. Danach sofort weg!"
+            "RANGER STATION\n\nIf you hear voices from the tunnel:\nDo NOT answer.\nCome to the ranger's house. Keep the lights off."
+            "So I don't forget the code:\n\nFirst the windows in the house.\nThen the beds.\nThen the chairs.\n\nAlways count them!"
+            "E-MAIL TO HEADQUARTERS, NOT SENT\n\nIt walks around the house at night. It does nothing inside.\nI hid three records here.\nTwo are down below. Whoever knows all five\ncan call it by its NAME."
+            "Miners' rules:\n\nIf the light flickers, stand still.\nIf it goes out, count to three.\nIf you hear a whistle, it is too late."
+            "Mia's rule for cleaning up:\n\nFirst the sun,\nthen the sea,\nthen the grass.\n\nRed is bad!"
+            "TO ALL STAFF\n\nThe child in the yellow coat is still waiting.\nPlease look up her seat on the computer.\nIt is on her boarding pass."
+            "You are invited!\n\nRing the bell once\nfor every candle on my cake.\nThen you may come in."
+            "ARCHIVE\n\nSearch by YEAR.\nThe year is in the last entry\nof the conductor's service log."
+            "PATIENT FILE 13B\n\nPatient says he never boarded.\nPatient says he hears his sister.\nPatient has been here for a year.\n\nThe patient is YOU."
+            "To everyone who ends up here:\n\nIt always walks the same round.\nWait until it has passed, then run.\nThe red suitcase is far back in the corner."
+            "MAINTENANCE SHAFT 13\n\nValve 1: front left, at the very edge.\nValve 2: in the middle, right edge.\nValve 3: back left.\nValves are LOUD. Leave right away!"
         if (Inhalt := Texte[Nummer - 49], Spieler := player[Agent], Hud := HudVon[Spieler]):
             Hud.Zettel(Inhalt, 9.0)
             TonFund.Play(Spieler)
@@ -1353,9 +1353,9 @@ reihe13_spiel_device := class(creative_device):
 
     KastenPruefen():void =
         if (Sicherungen < 3):
-            Rufe("Es fehlen noch {3 - Sicherungen} Sicherungen.", 3.0)
+            Rufe("{3 - Sicherungen} fuses are still missing.", 3.0)
         else if (not KofferOffen?):
-            Rufe("Ich gehe nicht ohne Mias Koffer. Er muss in einer Ecke stehen.", 3.5)
+            Rufe("I'm not leaving without Mia's suitcase. It must be in a corner.", 3.5)
         else:
             KnopfAus(7)
             set TorOffen = true
@@ -1366,46 +1366,46 @@ reihe13_spiel_device := class(creative_device):
             SpielTon(TonMetall)
             set GeneratorAn = true
         else:
-            Rufe("Der Tank ist leer. Es fehlen noch {2 - Kanister} Kanister.", 3.0)
+            Rufe("The tank is empty. Fuel cans still missing: {2 - Kanister}.", 3.0)
 
     AufzugPruefen():void =
         if (Ventile >= 3):
             KnopfAus(29)
             set AufzugAn = true
         else:
-            Rufe("Kein Druck. Es fehlen noch {3 - Ventile} Ventile.", 3.0)
+            Rufe("No pressure. Valves still closed: {3 - Ventile}.", 3.0)
 
     VentilAuf(Nummer:int):void =
         KnopfAus(Nummer)
         set Ventile += 1
         SpielTon(TonMetall)
         if (Ventile >= 3):
-            Aufgabe("Lauf zum Aufzug!")
-            Rufe("Der Dampf zischt. Irgendwo rattert der Aufzug.", 3.5)
+            Aufgabe("Run to the elevator!")
+            Rufe("The steam hisses. Somewhere the elevator is rattling.", 3.5)
         else:
-            Aufgabe("Öffne 3 Ventile, damit der Aufzug Druck bekommt: {Ventile} / 3")
-            Rufe("Das war laut. Es hat dich gehört.", 3.0)
+            Aufgabe("Open 3 valves to give the elevator pressure: {Ventile} / 3")
+            Rufe("That was loud. It heard you.", 3.0)
         spawn{Flackern(LichtSchacht, 3)}
 
     Tagebuch(Nummer:int):void =
         set Seiten += 1
         if (Nummer = 14):
-            Fund(14, array{"Tagebuch des Försters, 2. Oktober: „Heute wieder Stimmen aus dem Stollen.“", "„Diesmal klang es wie mein Bruder. Mein Bruder ist seit neun Jahren tot.“"})
+            Fund(14, array{"The ranger's diary, October 2: “Voices from the tunnel again today.”", "“This time it sounded like my brother. My brother has been dead for nine years.”"})
         else if (Nummer = 15):
-            Fund(15, array{"20. Oktober: „Es hat keine eigene Stimme. Es leiht sich eine.“", "„Immer die von jemandem, den du vermisst. Und es fragt immer nach einer Fahrkarte.“"})
+            Fund(15, array{"October 20: “It has no voice of its own. It borrows one.”", "“Always from someone you miss. And it always asks for a ticket.”"})
         else:
-            Fund(16, array{"13. November: „In den alten Akten steht, wer er war. Wenn man seinen Namen kennt, hört er zu.“", "„Ich gehe heute Nacht hinunter. Mein Bruder wartet.“ Danach kommt keine Seite mehr."})
+            Fund(16, array{"November 13: “The old files say who he was. If you know his name, he listens.”", "“I am going down tonight. My brother is waiting.” There are no pages after that."})
 
     ZifferFund(Nummer:int):void =
         if (Ziffer := Ziffern[Nummer]):
             set ZiffernGefunden += 1
-            Aufgabe("Finde 3 Ziffern für die Stahltür: {ZiffernGefunden} / 3")
+            Aufgabe("Find 3 digits for the steel door: {ZiffernGefunden} / 3")
             if (Nummer = 0):
-                Fund(18, array{"Das ist Mias Zimmer. Genau so sah es aus. Bis hin zu den Bauklötzen.", "Eine Zeichnung: zwei Strichmännchen vor einem Flugzeug. Eins ist durchgestrichen.", "In der Ecke steht: „Erstes Rad: {Ziffer}“"})
+                Fund(18, array{"This is Mia's room. It looked exactly like this. Even the toy blocks.", "A drawing: two stick figures in front of a plane. One is crossed out.", "In the corner it says: “First wheel: {Ziffer}”"})
             else if (Nummer = 1):
-                Fund(19, array{"Der Flughafen. Ihr Gate. Hier hat sie auf mich gewartet.", "Telefon, Mias Stimme: „Hallo? Ich bin's. Die Frau sagt, ich muss jetzt einsteigen. Wo bist du?“", "Das Band knackt. Eine andere Stimme: „Zweites Rad: {Ziffer}“"})
+                Fund(19, array{"The airport. Her gate. This is where she waited for me.", "Phone, Mia's voice: “Hello? It's me. The lady says I have to board now. Where are you?”", "The tape crackles. Another voice: “Second wheel: {Ziffer}”"})
             else:
-                Fund(20, array{"Ihr Geburtstag. Der Kuchen ist noch frisch. Die Kerzen brennen.", "Kassette, viele Kinder singen. Dann hören alle gleichzeitig auf.", "Mia, auf dem Band: „Drittes Rad: {Ziffer}. Und jetzt puste die Kerzen aus.“"})
+                Fund(20, array{"Her birthday. The cake is still fresh. The candles are burning.", "A tape, many children singing. Then they all stop at once.", "Mia, on the tape: “Third wheel: {Ziffer}. Now blow out the candles.”"})
             spawn{KammerSchreck(ZiffernGefunden)}
 
     # Nach jeder Ziffer veraendert sich der Gang.
@@ -1418,7 +1418,7 @@ reihe13_spiel_device := class(creative_device):
             Flackern(LichtKammern, 2)
             Stelle(MiaSteht, Ort(6, 25.6, 0.0, 0.56), 180.0)
             SpielTon(TonFluestern)
-            Rufe("Mia steht am Ende des Gangs.", 3.0)
+            Rufe("Mia is standing at the end of the hallway.", 3.0)
             Sleep(4.0)
             Licht(LichtKammern, false)
             Weg(MiaSteht)
@@ -1431,7 +1431,7 @@ reihe13_spiel_device := class(creative_device):
     RadDrehen(Nummer:int):void =
         if (Alt := RadWerte[Nummer], Neu := Mod[Alt + 1, 10], Knopf := Knoepfe[Nummer + 22]):
             if (set RadWerte[Nummer] = Neu) {}
-            Knopf.SetInteractionText(R13Text("Rad {Nummer + 1} drehen: {Neu}"))
+            Knopf.SetInteractionText(R13Text("Turn wheel {Nummer + 1}: {Neu}"))
             SpielTon(TonKlopfen)
             if (RadWerte[0] = Ziffern[0], RadWerte[1] = Ziffern[1], RadWerte[2] = Ziffern[2]):
                 KnopfAus(22)
@@ -1443,17 +1443,17 @@ reihe13_spiel_device := class(creative_device):
         if (Schon := SpurGefunden[Nummer], not Schon?):
             if (set SpurGefunden[Nummer] = true) {}
             set Spuren += 1
-            Aufgabe("Finde Mias Spuren: {Spuren} / 5")
+            Aufgabe("Find Mia's traces: {Spuren} / 5")
             if (Nummer = 0):
-                Fund(0, array{"Ein Stück von ihrer Regenjacke. Trocken. Dabei regnet es seit Stunden."})
+                Fund(0, array{"A piece of her raincoat. Dry. But it has been raining for hours."})
             else if (Nummer = 1):
-                Fund(1, array{"Mias Bordkarte, Sitz 13A. Das Datum ist vom letzten Jahr.", "Und in der Mitte ist ein Loch. Wie von einer alten Lochzange."})
+                Fund(1, array{"Mia's boarding pass, seat 13A. The date is from last year.", "And there is a hole in the middle. Like from an old ticket punch."})
             else if (Nummer = 2):
-                Fund(2, array{"Herr Löffel. Jemand hat ihm den Mund zugenäht.", "Damit er nichts verrät."})
+                Fund(2, array{"Mr. Spoon. Someone sewed his mouth shut.", "So he can't tell anyone."})
             else if (Nummer = 3):
-                Fund(31, array{"Ein Handy. Mein Handy. 13 verpasste Anrufe von Mia.", "Alle vom selben Morgen. Alle von letztem Jahr."})
+                Fund(31, array{"A phone. My phone. 13 missed calls from Mia.", "All from the same morning. All from last year."})
             else:
-                Fund(32, array{"Der Flugschreiber läuft noch.", "Pilot: „Da steht einer im Gang. Der gehört nicht zur Crew.“", "Pilot: „Er locht die Bordkarten.“ Dann nur noch Rauschen."})
+                Fund(32, array{"The flight recorder is still running.", "Pilot: “There is someone standing in the aisle. He is not part of the crew.”", "Pilot: “He is punching the boarding passes.” Then only static."})
             if (Spuren = 2 or Spuren = 4):
                 spawn{GestaltImWald()}
 
@@ -1463,5 +1463,5 @@ reihe13_spiel_device := class(creative_device):
             set Sicherungen += 1
             KnopfAus(Nummer + 3)
             SpielTon(TonFund)
-            Aufgabe("Finde Mias Koffer und 3 Sicherungen: {Sicherungen} / 3")
+            Aufgabe("Find Mia's suitcase and 3 fuses: {Sicherungen} / 3")
             spawn{Flackern(LichtHalle, 2)}
