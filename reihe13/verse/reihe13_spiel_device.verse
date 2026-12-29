@@ -440,7 +440,7 @@ reihe13_spiel_device := class(creative_device):
 
     # Gestalt zwischen den Baeumen, nur kurz zu sehen.
     GestaltImWald()<suspends>:void =
-        Stelle(WesenSteht, Ort(1, 15.0, -7.5, 0.0), 150.0)
+        Stelle(WesenSteht, Ort(1, 16.5, 5.2, -0.12), 227.0)
         SpielTon(TonKnarren)
         Sleep(1.6)
         Weg(WesenSteht)

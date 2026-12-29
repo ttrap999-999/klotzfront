@@ -53,7 +53,7 @@ def ort(w):
     fbx('Ort_'+w,fertig_)
 def props():
     L=[]
-    for p,n in(('steht','SM_Prop_Wesen_Steht'),('greift','SM_Prop_Wesen_Greift')): o=wesen(p)[0]; duenner(o,26000); o.name=n; L.append(o)
+    for p,n in(('steht','SM_Prop_Wesen_Steht'),('greift','SM_Prop_Wesen_Greift')): o=wesen(p)[0]; o.data=o.data.copy(); o.data.transform(Matrix.Scale(.86 if p=='steht' else 1,4)); duenner(o,26000); o.name=n; L.append(o)
     for n,a in(('SM_Prop_Mia_Sitzt',(True,-.95,False)),('SM_Prop_Mia_Starrt',(True,-1.05,True)),('SM_Prop_Mia_Steht',(False,0,True))): o=verbinde(n,mia(*a)); duenner(o,22000); L.append(o)
     o=hase(); duenner(o,7000); o.name='SM_Prop_Hase'; L.append(o)
     t=[kasten('T',(.12,2.6,2.6),'Rost',(0,0,1.3),(0,0,0),.02,2)]+[kasten('R',(.18,2.6,.09),'Rost',(0,0,.3+i*.5),(0,0,0),.01,1) for i in range(5)]+[schrift('13',.9,(-.10,0,1.5),(pi/2,0,-pi/2),'Tuch')]; L.append(verbinde('SM_Prop_Tor',t))
@@ -84,7 +84,7 @@ def geraete():
     g('Ton_Wind','Audio Player (Dauerton am Ort)',1,8,0,4)
     for z,x in((2,11),(3,13),(4,0)): g(f'Ton_Tiefe_{z-1}','Audio Player (Dauerton am Ort)',z,x,0,2)
     with open(H+'/../geraete.csv','w',newline='',encoding='utf-8') as d: w=csv.DictWriter(d,list(G[0])); w.writeheader(); w.writerows(G)
-    print(len(G),'Geraete'); print('Boden:',{k:round(b(*k),2) for k in((13.5,1.6),(21.5,.4),(23,.4),(15,-7.5),(-5,-2.5),(-3.5,-1.2))})
+    print(len(G),'Geraete'); print('Boden:',{k:round(b(*k),2) for k in((13.5,1.6),(21.5,.4),(23,.4),(16.5,5.2),(-5,-2.5),(-3.5,-1.2))})
 if __name__=='__main__':
     mat('Gold_',None,(.75,.5,.15),r=.3,m=.8); w=sys.argv[1]
     props() if w=='props' else geraete() if w=='geraete' else ort(w)
