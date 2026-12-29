@@ -30,6 +30,8 @@ def hud(im,s,t,dauer):
     if s not in('titel','ende','schwarz'): d.text((B-20,H-14),'Blender-Vorschau',font=ft('Medium',15),fill=(200,200,200,120),anchor='rs')
     a=min(1,t/.35,(dauer-t)/.35) if s in('titel','ende','wald','hoehle') else min(1,t/.3)
     return im if a>=1 else Image.blend(Image.new('RGB',(B,H)),im,max(0,a))
+# In diesen Zeiten keine Zwischenbilder berechnen, sonst entstehen Geisterbilder
+HART={'flug':[(9,17)],'wald':[(11.2,16.6)],'stollen':[(4.9,11.5),(14.5,17.5)],'halle':[(6.9,8),(10.2,11.3),(12.9,16.5)],'hoehle':[(13.2,16)]}
 def bilder(s,dauer):
     n=int(dauer*F)
     if s in('titel','ende','schwarz'): yield from (Image.new('RGB',(B,H)) for _ in range(n)); return
@@ -37,7 +39,9 @@ def bilder(s,dauer):
     for i in range(n):
         r=p.stdout.read(B*H*3)
         if len(r)==B*H*3: im=Image.frombytes('RGB',(B,H),r)
-        assert im is not None,s; yield im.copy()
+        assert im is not None,s
+        if any(a<=i/F<e for a,e in HART[s]): yield Image.open(f'{BI}/{s}_{i*Q//F:04}.jpg').convert('RGB').resize((B,H),Image.LANCZOS); continue
+        yield im.copy()
     p.stdout.close(); p.wait()
 ges=sum(d for _,d in SZ); ton=np.zeros(int((ges+.2)*SR)); t0=0
 def lade(n): w=wave.open(f'{HIER}/assets/Toene/S_{n}.wav'); assert w.getframerate()==SR; return np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768
